@@ -36,18 +36,26 @@ img,svg{display:block}
 
 /* header */
 header.site{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.header-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px clamp(16px,4vw,56px);max-width:1440px;margin:0 auto}
-nav.main{display:flex;gap:26px;font-size:14px;font-weight:600}
-nav.main button{padding:6px 0;position:relative;letter-spacing:.01em}
+.header-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(18px,2.4vw,36px);padding:12px clamp(20px,3.5vw,56px);max-width:1440px;margin:0 auto}
+nav.main{display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(16px,1.9vw,28px);font-size:14px;font-weight:600;min-width:0}
+nav.main button{padding:6px 0;position:relative;letter-spacing:.01em;white-space:nowrap}
 nav.main button::after{content:"";position:absolute;left:0;bottom:2px;height:2px;width:0;background:var(--olive);transition:width .25s}
 nav.main button:hover::after{width:100%}
 nav.main .sale-link{color:var(--sale)}
-.logo{text-align:center;line-height:.9;cursor:pointer}
+.logo{text-align:center;line-height:.9;cursor:pointer;white-space:nowrap}
+header.site .logo{text-align:left}
+header.site .logo .sub{padding-left:.06em}
 .logo .word{font-weight:900;font-size:30px;letter-spacing:.06em}
 .logo .word span{color:var(--olive)}
 .logo .sub{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.52em;text-transform:uppercase;color:var(--muted);margin-top:3px;padding-left:.52em}
-.header-actions{display:flex;align-items:center;gap:6px;justify-content:flex-end}
-.locale{font-size:13px;color:var(--muted);margin-right:10px;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.account-wrap{position:relative}
+.account-menu{position:absolute;right:0;top:calc(100% + 12px);width:248px;max-width:calc(100vw - 24px);background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 54px rgba(23,23,19,.22);padding:8px;display:none;z-index:65}
+.account-menu.open{display:grid}
+.account-menu .account-greet{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.55;padding:9px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.account-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;font-weight:600;font-size:14.5px;min-height:44px}
+.account-menu button:hover{background:var(--card)}
+.account-menu button .arr{color:var(--muted);font-weight:400}
 .icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;position:relative;transition:background .2s}
 .icon-btn:hover{background:var(--card)}
 .icon-btn svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -278,7 +286,7 @@ footer.site{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line);bac
 .catalog-head h1{font-size:clamp(34px,4.6vw,58px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:1}
 .catalog-head p{color:var(--muted);margin-top:10px}
 .catalog-layout{display:grid;grid-template-columns:250px 1fr;gap:34px;margin-top:32px;align-items:start}
-.filters{position:sticky;top:96px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.filters{position:sticky;top:84px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
 .filters h3{font-size:15px;font-weight:800;margin-bottom:6px}
 .filter-group{padding:15px 0;border-bottom:1px solid var(--line)}
 .filter-group:last-of-type{border-bottom:0}
@@ -401,6 +409,8 @@ footer.site{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line);bac
 .mobile-menu .mm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
 .mobile-menu nav{display:grid}
 .mobile-menu nav button{text-align:left;font-size:27px;font-weight:900;font-style:italic;text-transform:uppercase;padding:15px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.mm-services{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.mm-services button{border:1.5px solid var(--line);border-radius:99px;padding:10px 16px;font-weight:700;font-size:13.5px;background:var(--paper);min-height:42px}
 .bottom-nav{display:none}
 
 @media (max-width:1020px){
@@ -411,12 +421,12 @@ footer.site{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line);bac
   .newsletter{grid-template-columns:1fr}
 }
 @media (max-width:820px){
-  nav.main,.locale{display:none}
+  nav.main{display:none}
   .burger{display:grid}
   /* logo ditengahkan absolut terhadap layar: kolom grid membuat logo
      bergeser ke kiri karena ikon kanan (3) lebih lebar dari burger (1) */
   .header-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;min-height:58px}
-  header.site .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;white-space:nowrap}
+  header.site .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;white-space:nowrap;text-align:center}
   .logo .word{font-size:21px}
   header.site .logo .word{font-size:20px;letter-spacing:.05em}
   header.site .logo .sub{font-size:8.5px;letter-spacing:.46em;padding-left:.46em;margin-top:4px}
@@ -444,6 +454,14 @@ footer.site{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line);bac
   .bottom-nav .badge{top:4px;right:calc(50% - 20px)}
   .toast{bottom:calc(84px + var(--safe-b))}
 }
+@media (min-width:821px) and (max-width:980px){
+  nav.main{display:none}
+  .burger{display:grid}
+  .header-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;min-height:64px}
+  header.site .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;text-align:center}
+  header.site .logo .sub{padding-left:.52em}
+  .header-in>.burger,.header-actions{position:relative;z-index:2}
+}
 @media (max-width:560px){
   .header-in{padding:10px 12px}
   header.site .logo .word{font-size:19px}
@@ -469,14 +487,8 @@ footer.site{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line);bac
 }
 
 /* ===== Kala-level system additions, Kembara visual language ===== */
-.utility{background:var(--paper);border-bottom:1px solid var(--line);font-size:12.5px}
-.utility-in{max-width:1440px;margin:0 auto;padding:7px clamp(16px,4vw,56px);display:flex;justify-content:space-between;align-items:center;gap:14px}
-.utility .u-greet{color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.utility nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.utility nav button{padding:5px 10px;border-radius:99px;font-weight:600;font-size:12.5px;min-height:30px;color:var(--muted)}
-.utility nav button:hover{background:var(--card);color:var(--ink)}
 body.is-buyer [data-role-entry="seller"]{display:none!important}
-body.is-seller #accountBtn,body.is-seller [data-role-entry="buyer"]{display:none!important}
+body.is-seller [data-role-entry="buyer"]{display:none!important}
 body.seller-mode footer.site,body.seller-mode .bottom-nav{display:none!important}
 body.seller-mode{padding-bottom:0}
 .faq-list{max-width:860px}
@@ -591,7 +603,7 @@ body.seller-mode{padding-bottom:0}
 .demo-box{background:var(--card);border-radius:13px;padding:15px 17px;margin-top:20px;font-size:14px;line-height:1.7}
 .demo-box code{font-family:"IBM Plex Mono",monospace;font-weight:700}
 .seller-layout{display:grid;grid-template-columns:228px 1fr;gap:26px;align-items:start}
-.seller-side{background:var(--ink);color:#F4F1EA;border-radius:19px;padding:22px 16px;position:sticky;top:96px}
+.seller-side{background:var(--ink);color:#F4F1EA;border-radius:19px;padding:22px 16px;position:sticky;top:84px}
 .seller-side .s-store{font-weight:900;font-size:19px;letter-spacing:.04em;padding:0 8px}
 .seller-side .s-store span{color:#D8C98A}
 .seller-side .s-role{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#CFC9B4;padding:4px 8px 18px}
@@ -671,8 +683,6 @@ body.seller-mode{padding-bottom:0}
  .summary-box{position:static}
 }
 @media (max-width:820px){
- .utility .u-greet{display:none}
- .utility-in{justify-content:center;padding:6px 10px}
  .chat-fab{bottom:calc(78px + var(--safe-b));right:14px;padding:13px 18px}
  .chat-panel{bottom:calc(140px + var(--safe-b));right:12px}
  .grid-2,.grid-3,.pay-methods{grid-template-columns:1fr}
@@ -699,7 +709,6 @@ body.seller-mode{padding-bottom:0}
  .courier-opt .c-name{font-size:13.5px}
  .checkout-voucher{padding:14px}
  .pay-opt{padding:11px 13px;min-height:60px}
- .utility nav button{padding:5px 7px;font-size:12px}
  .wide-modal{padding:24px 18px}
 }
 
@@ -724,21 +733,13 @@ select::-ms-expand{display:none}
 </head>
 <body>
 <div class="announce"><b>Year End Sale</b> &nbsp;·&nbsp; Up to 30% off koleksi terpilih &nbsp;·&nbsp; 15–31 Desember 2026</div>
-<div class="utility">
-  <div class="utility-in">
-    <span class="u-greet" id="utilGreet">Urban outdoor apparel · Jakarta</span>
-    <nav aria-label="Layanan toko">
-      <button data-kact="open-tracking">Lacak Pesanan</button>
-      <button data-kact="open-seller" data-role-entry="seller">Seller Centre</button>
-      <button data-nav="faq">Bantuan &amp; FAQ</button>
-      <button data-kact="chat-open">Chat CS</button>
-    </nav>
-  </div>
-</div>
-
 <header class="site">
   <div class="header-in">
     <button class="icon-btn burger" id="burgerBtn" aria-label="Buka menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
+    <div class="logo" id="logoHome" role="button" tabindex="0" aria-label="KEMBARA Supply, ke beranda">
+      <div class="word">KEMBARA<span>.</span></div>
+      <div class="sub">Supply Co</div>
+    </div>
     <nav class="main" aria-label="Navigasi utama">
       <button data-nav="sale" class="sale-link">Sale</button>
       <button data-nav="new">New Arrival</button>
@@ -747,14 +748,18 @@ select::-ms-expand{display:none}
       <button data-nav="women">Women</button>
       <button data-nav="accessories">Accessories</button>
     </nav>
-    <div class="logo" id="logoHome" role="button" tabindex="0" aria-label="KEMBARA Supply, ke beranda">
-      <div class="word">KEMBARA<span>.</span></div>
-      <div class="sub">Supply Co</div>
-    </div>
     <div class="header-actions">
-      <span class="locale">Indonesia | IDR Rp</span>
       <button class="icon-btn" id="searchBtn" aria-label="Cari produk"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
-      <button class="icon-btn" id="accountBtn" aria-label="Akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+      <div class="account-wrap">
+        <button class="icon-btn" id="accountBtn" aria-label="Akun dan layanan" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+        <div class="account-menu" id="accountMenu" role="menu" aria-label="Menu akun dan layanan">
+          <div class="account-greet" id="utilGreet">Urban outdoor apparel · Jakarta</div>
+          <button id="accountMenuBtn" data-role-entry="buyer" role="menuitem">Akun Saya <span class="arr">→</span></button>
+          <button data-kact="open-tracking" role="menuitem">Lacak Pesanan <span class="arr">→</span></button>
+          <button data-kact="open-seller" data-role-entry="seller" role="menuitem">Seller Centre <span class="arr">→</span></button>
+          <button data-nav="faq" role="menuitem">Bantuan &amp; FAQ <span class="arr">→</span></button>
+        </div>
+      </div>
       <button class="icon-btn" id="wishBtn" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.2C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9Z"/></svg><span class="badge" id="wishBadge" hidden>0</span></button>
       <button class="icon-btn" id="cartBtn" aria-label="Keranjang"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span class="badge" id="cartBadge" hidden>0</span></button>
     </div>
@@ -775,6 +780,11 @@ select::-ms-expand{display:none}
     <button data-nav="accessories">Accessories <span>→</span></button>
     <button data-nav="all">Semua Produk <span>→</span></button>
   </nav>
+  <div class="mm-services" aria-label="Layanan toko">
+    <button data-kact="open-tracking">Lacak Pesanan</button>
+    <button data-kact="open-seller" data-role-entry="seller">Seller Centre</button>
+    <button data-nav="faq">Bantuan &amp; FAQ</button>
+  </div>
   <p style="margin-top:28px;color:var(--muted);line-height:1.65;font-size:14.5px">Urban outdoor apparel dari Jakarta. Dibuat untuk commute, nongkrong, sampai jalan jauh keluar kota.</p>
 </div>
 
@@ -1825,7 +1835,11 @@ $("#searchBtn").onclick=openSearch;
 $("#bottomSearch").onclick=openSearch;
 $("#searchClose").onclick=closeAll;
 $("#searchInput").addEventListener("input",e=>renderSearch(e.target.value.trim()));
-$("#accountBtn").onclick=()=>{renderAccount();openLayer($("#accountWrap"));};
+function closeAccountMenu(){$("#accountMenu").classList.remove("open");$("#accountBtn").setAttribute("aria-expanded","false");}
+$("#accountBtn").onclick=()=>{const m=$("#accountMenu");const open=m.classList.toggle("open");$("#accountBtn").setAttribute("aria-expanded",open?"true":"false");};
+$("#accountMenuBtn").onclick=()=>{closeAccountMenu();renderAccount();openLayer($("#accountWrap"));};
+document.addEventListener("click",e=>{if(!e.target.closest(".account-wrap")||e.target.closest(".account-menu button"))closeAccountMenu();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAccountMenu();});
 $("#burgerBtn").onclick=()=>{$("#mobileMenu").classList.add("open");lockScroll(true);};
 $("#mobileMenuClose").onclick=closeAll;
 $("#logoHome").onclick=()=>handleNav("home");
@@ -1867,7 +1881,7 @@ const FAQS=[
  ["Bisakah tukar ukuran setelah barang sampai?","Bisa, dalam 30 hari sejak barang diterima, selama label masih terpasang dan produk belum dicuci. Chat CS dengan kode pesananmu, kami kirimkan alamat pengembalian dan ukuran pengganti dikirim setelah barang lama kami terima. Ongkir pengembalian ditanggung pembeli, ongkir pengganti kami yang tanggung."],
  ["Bagaimana ongkir dan subsidi ongkir dihitung?","Ongkir dihitung dari kota tujuan, kurir yang dipilih, dan berat paket. Belanja di atas Rp 500.000 (setelah diskon voucher) mendapat subsidi ongkir sampai Rp 20.000, dan rinciannya tampil transparan di checkout: ongkir asli, subsidi, dan ongkir yang kamu bayar. Kurir instant tersedia untuk wilayah Jabodetabek."],
  ["Metode pembayaran apa saja yang tersedia?","Virtual account BCA, Mandiri, dan BRI, QRIS untuk semua e-wallet dan m-banking, e-wallet OVO, DANA, dan GoPay, serta kartu kredit/debit. Setelah pesanan dibuat, kamu punya waktu 24 jam untuk membayar sebelum pesanan otomatis dibatalkan dan stok dikembalikan."],
- ["Bagaimana cara melacak pesanan saya?","Klik Lacak Pesanan di bagian atas halaman, lalu masukkan kode pesanan dan email yang dipakai saat checkout. Kamu bisa melihat status pembayaran, proses pengemasan, nomor resi, sampai tombol Pesanan Diterima dan ulasan setelah barang sampai. Pembeli yang masuk akun juga bisa melihatnya di menu Pesanan Saya."],
+ ["Bagaimana cara melacak pesanan saya?","Buka menu akun di kanan atas, klik Lacak Pesanan, lalu masukkan kode pesanan dan email yang dipakai saat checkout. Kamu bisa melihat status pembayaran, proses pengemasan, nomor resi, sampai tombol Pesanan Diterima dan ulasan setelah barang sampai. Pembeli yang masuk akun juga bisa melihatnya di menu Pesanan Saya."],
  ["Apakah ada garansi produk?","Semua produk bergaransi jahitan dan kancing selama 1 tahun pemakaian normal. Jahitan lepas atau kancing copot, kami perbaiki tanpa biaya. Garansi tidak mencakup kerusakan karena pemakaian tidak wajar, misalnya sobek terkena benda tajam."],
  ["Berapa lama pesanan dikirim?","Pesanan yang sudah dibayar sebelum 15.00 WIB dikirim di hari yang sama dari Jakarta. Estimasi sampai: Jabodetabek 1–2 hari, Pulau Jawa 2–4 hari, luar Jawa 3–7 hari, tergantung kurir yang dipilih saat checkout."]
 ];
@@ -3100,7 +3114,7 @@ function openReview(code,idx){
 /* ---------- chat CS ---------- */
 function chatReply(msg){
  const m=msg.toLowerCase();
- if(/lacak|resi|pesanan saya|status/.test(m))return "Untuk melacak pesanan, klik Lacak Pesanan di bagian atas halaman lalu masukkan kode pesanan dan email checkout kamu. Di sana terlihat status pembayaran, nomor resi, dan tombol Pesanan Diterima.";
+ if(/lacak|resi|pesanan saya|status/.test(m))return "Untuk melacak pesanan, buka menu akun di kanan atas lalu klik Lacak Pesanan dan masukkan kode pesanan dan email checkout kamu. Di sana terlihat status pembayaran, nomor resi, dan tombol Pesanan Diterima.";
  if(/ongkir|subsidi|gratis/.test(m))return "Ongkir dihitung dari kota tujuan, kurir, dan berat paket. Belanja di atas "+rp(DB.settings.subsidyThreshold)+" setelah diskon mendapat subsidi ongkir sampai "+rp(DB.settings.subsidyAmount)+", rinciannya tampil transparan di checkout.";
  if(/ukuran|size|tukar/.test(m))return "Setiap produk punya size guide di halaman detail. Ukuran kami standar Asia potongan relaxed, model 176 cm memakai M. Kalau tetap salah ukuran, bisa tukar dalam 30 hari selama label terpasang.";
  if(/bayar|pembayaran|qris|va|virtual|e-?wallet|kartu/.test(m))return "Pembayaran bisa via virtual account BCA/Mandiri/BRI, QRIS, e-wallet OVO/DANA/GoPay, dan kartu. Setelah pesanan dibuat kamu punya 24 jam untuk membayar, lalu klik Saya Sudah Bayar di halaman pembayaran.";
