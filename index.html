@@ -506,16 +506,28 @@ body.is-seller [data-role-entry="buyer"]{display:none!important}
    karena pesanan dan semuanya sudah ada di Seller Centre */
 body.is-seller .account-menu{display:none!important}
 body.is-seller .mm-services [data-kact="open-tracking"]{display:none}
+/* sesi penjual bukan sesi belanja: wishlist dan keranjang pembeli
+   tidak boleh ikut kelihatan, termasuk ikon header, navigasi bawah,
+   lencananya, dan hati terisi di kartu maupun detail produk.
+   Datanya tidak dihapus, hanya disembunyikan selama sesi penjual,
+   dan kembali utuh saat pembeli masuk lagi. Drawer dan checkoutnya
+   juga dikunci di openLayer, jadi bukan cuma ikonnya yang hilang */
+body.is-seller #wishBtn,body.is-seller #cartBtn,
+body.is-seller #bottomWish,body.is-seller #bottomCart,
+body.is-seller [data-wish]{display:none!important}
+body.is-seller .bottom-nav{grid-template-columns:repeat(3,1fr)}
+body.is-seller .qty-row.detail-actions{grid-template-columns:1fr 1fr}
 body.is-seller #accountBtn{width:auto;height:40px;padding:0 13px 0 11px;border-radius:99px;background:var(--ink);color:#F4F1EA;display:inline-flex;align-items:center;gap:7px;flex:0 0 auto}
 body.is-seller #accountBtn:hover{background:var(--olive-d)}
 body.is-seller #accountBtn svg{width:19px;height:19px;stroke:#F4F1EA;flex:0 0 auto}
 .seller-btn-label{font-size:13px;font-weight:800;letter-spacing:.01em;line-height:1}
 .seller-dot{width:7px;height:7px;border-radius:50%;background:#B7C77E;flex:0 0 auto}
 @media (max-width:820px){
-  /* pill Seller lebih lebar dari ikon orang; cari dan keranjang di header
-     disembunyikan khusus sesi penjual karena Cari dan Keranjang tetap ada
-     di navigasi bawah, supaya logo tengah tidak tertimpa pill */
-  body.is-seller #searchBtn,body.is-seller #cartBtn{display:none}
+  /* pill Seller lebih lebar dari ikon orang; cari di header disembunyikan
+     khusus sesi penjual karena Cari tetap ada di navigasi bawah, supaya
+     logo tengah tidak tertimpa pill. Keranjang dan wishlist memang
+     disembunyikan di semua lebar selama sesi penjual */
+  body.is-seller #searchBtn{display:none}
   body.is-seller #accountBtn{height:38px;padding:0 11px 0 9px;gap:6px}
   body.is-seller #accountBtn svg{width:18px;height:18px}
   .seller-btn-label{font-size:12.5px}
@@ -560,6 +572,39 @@ body.seller-mode{padding-bottom:0}
 .order-item .meta{font-size:12.5px;color:var(--muted)}
 .order-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .order-actions .btn{padding:11px 20px;min-height:44px;font-size:14px;border-radius:11px}
+/* daftar panjang pembeli dilipat dulu: satu pesanan berisi banyak
+   barang hanya menampilkan dua barang pertama, dan wishlist yang
+   ramai enam barang pertama. Total, status, dan aksi pesanan tetap
+   tampil tanpa harus membuka lipatannya, jadi di HP pembeli tidak
+   menggulir jauh hanya untuk melewati satu pesanan */
+.order-item[hidden],.order-actions .btn[hidden]{display:none!important}
+.order-more-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:7px 14px;margin:0 0 12px;border:1.5px dashed #C4BBA1;background:var(--paper);border-radius:11px;font-weight:700;font-size:13.5px;color:var(--olive-d)}
+.order-more-btn:hover{border-color:var(--olive);background:#EFF0E4}
+.order-more-thumbs{display:flex;flex:0 0 auto}
+.order-more-thumbs>span{width:30px;height:30px;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#F1ECE0,#E4DCC9);border:2px solid var(--paper);display:grid;place-items:center;margin-left:-7px}
+.order-more-thumbs>span:first-child{margin-left:0}
+.order-more-thumbs svg{width:88%;height:88%}
+.order-more-btn[aria-expanded="true"] .order-more-thumbs{display:none}
+.more-chev{width:17px;height:17px;flex:0 0 auto;transition:transform .2s}
+.order-more-btn[aria-expanded="true"] .more-chev{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.more-chev{transition:none}}
+/* wishlist akun: dua kolom di HP seperti katalog, bukan satu kartu
+   besar per baris yang membuat gulirannya sangat panjang */
+.wish-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+@media (max-width:560px){
+ .wish-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ /* miniatur barang terlipat hanya di layar lebar; di HP ruangnya
+    untuk labelnya, supaya "Lihat selengkapnya (+4 barang)" satu baris */
+ .order-more-thumbs{display:none}
+}
+.list-more{display:grid;justify-items:center;gap:10px;padding:22px 0 6px;text-align:center}
+.list-more p{font-size:13px;color:var(--muted)}
+.list-more p b{color:var(--ink)}
+.list-more-bar{width:min(220px,70%);height:5px;border-radius:99px;background:var(--card);overflow:hidden}
+.list-more-bar span{display:block;height:100%;background:var(--olive);border-radius:99px}
+.list-more-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.list-more-actions .btn{padding:11px 20px;min-height:46px;font-size:13.5px;border-radius:11px}
+.drawer-body .list-more{padding-bottom:12px}
 .btn-sm{padding:9px 16px!important;min-height:40px!important;font-size:13.5px!important;border-radius:10px!important}
 .btn-danger{background:transparent;border-color:var(--sale);color:var(--sale)}
 .btn-danger:hover{background:var(--sale);color:#fff}
@@ -2394,6 +2439,7 @@ function applySettings(){
 function updateSessionUI(){
  document.body.classList.toggle("is-buyer",!!DB.buyerEmail&&!DB.seller);
  document.body.classList.toggle("is-seller",!!DB.seller);
+ if(DB.seller&&($("#wishDrawer").classList.contains("open")||$("#cartDrawer").classList.contains("open")))closeAll();
  const greet=$("#utilGreet");
  if(greet){
   greet.textContent=DB.seller?"Masuk sebagai penjual · "+DB.settings.name
@@ -2418,6 +2464,20 @@ function updateSessionUI(){
    if(!acc.hasAttribute("aria-expanded"))acc.setAttribute("aria-expanded","false");
   }
  }
+}
+/* kunci belanja selama sesi penjual. Ikonnya sudah disembunyikan CSS,
+   ini lapis keduanya: drawer wishlist/keranjang dan checkout tidak
+   bisa dibuka lewat jalan mana pun, hati dan tombol beli tidak
+   mengubah data pembeli. Isi wishlist dan keranjang tidak disentuh,
+   jadi pembeli menemukannya lagi persis seperti ditinggalkan */
+function sellerShoppingBlock(){
+ if(!DB.seller)return false;
+ toast("Kamu masuk sebagai penjual, jadi wishlist dan keranjang pembeli disembunyikan. Keluar dari Seller Centre dulu untuk belanja.");
+ return true;
+}
+function openLayer(el){
+ if(DB.seller&&el&&["wishDrawer","cartDrawer","checkoutWrap"].includes(el.id)){sellerShoppingBlock();return;}
+ el.classList.add("open");el.setAttribute("aria-hidden","false");$("#overlay").classList.add("open");lockScroll(true);
 }
 function voucherDef(code){return DB.vouchers.find(v=>v.code===String(code||"").toUpperCase());}
 function clampCart(){
@@ -2450,6 +2510,7 @@ function updateBadges(){
 function addToCart(id,colorIdx,size,qty,openDrawer=true){
  const p=byId(id);
  if(!p)return false;
+ if(sellerShoppingBlock())return false;
  if(storeClosed()){toast("Toko tutup sementara. "+closedNotice());return false;}
  if(!size){toast("Pilih ukuran dulu ya.");return false;}
  const max=stockFor(p,colorIdx,size);
@@ -2464,10 +2525,39 @@ function addToCart(id,colorIdx,size,qty,openDrawer=true){
  if(openDrawer)openLayer($("#cartDrawer"));
  return true;
 }
+/* lipatan daftar panjang pembeli: pesanan menampilkan 2 barang
+   pertama, wishlist 6 barang pertama lalu bertambah 6 per ketukan.
+   Drawer wishlist dan tab Wishlist di akun dihitung sendiri-sendiri
+   dan sama-sama mulai dari 6 setiap kali dibuka. Hanya keadaan
+   tampilan sesaat, tidak ikut tersimpan */
+const ORDER_ITEMS_SHOWN=2,WISH_PAGE=6;
+let wishShown={drawer:WISH_PAGE,account:WISH_PAGE};
+function wishMoreHTML(scope,shown,total){
+ if(total<=WISH_PAGE)return "";
+ const next=Math.min(WISH_PAGE,total-shown);
+ return `<div class="list-more">
+  <p>Menampilkan <b>${shown}</b> dari <b>${total}</b> barang</p>
+  <div class="list-more-bar" aria-hidden="true"><span style="width:${Math.round(shown/total*100)}%"></span></div>
+  <div class="list-more-actions">
+   ${shown<total?`<button type="button" class="btn btn-dark" data-kact="wish-more" data-arg="${scope}">Tampilkan lebih banyak (+${next})</button>`:""}
+   ${shown>WISH_PAGE?`<button type="button" class="btn btn-outline" data-kact="wish-less" data-arg="${scope}">Tampilkan lebih sedikit</button>`:""}
+  </div></div>`;
+}
+function wishAccountHTML(){
+ const ids=[...wishlist].filter(id=>byId(id));
+ if(!ids.length)return `<div class="empty-state"><h3>Wishlist masih kosong</h3><p>Ketuk ikon hati di produk untuk menyimpannya di sini.</p></div>`;
+ const shown=Math.min(wishShown.account,ids.length);
+ return `<div class="grid wish-grid" id="wishGrid">${ids.slice(0,shown).map(id=>cardHTML(byId(id))).join("")}</div>`
+  +wishMoreHTML("account",shown,ids.length);
+}
 function toggleWish(id){
+ if(sellerShoppingBlock())return;
  if(wishlist.has(id)){wishlist.delete(id);toast("Dihapus dari wishlist.");}
  else{wishlist.add(id);toast("Disimpan ke wishlist.");}
  updateBadges();renderWish();refreshCards();
+ /* hati di tab Wishlist akun: kartunya langsung hilang dan barang
+    berikutnya mengisi tempatnya, jumlah yang ditampilkan tetap */
+ if($("#accountWrap").classList.contains("open")&&accState.tab==="wishlist")renderAccount();
  if($("#detailWrap").classList.contains("open"))renderDetail();
 }
 function renderCart(){
@@ -2506,14 +2596,16 @@ function renderCart(){
 function renderWish(){
  $("#wishHeadCount").textContent=wishlist.size?`(${wishlist.size})`:"";
  const body=$("#wishBody");
- if(!wishlist.size){body.innerHTML=`<div class="drawer-empty"><div class="big">♡</div><h4>Wishlist masih kosong</h4><p>Ketuk ikon hati di produk untuk menyimpannya di sini. Wishlist tersimpan walau halaman dimuat ulang.</p></div>`;return;}
- body.innerHTML=[...wishlist].map(id=>{const p=byId(id);return `
+ const ids=[...wishlist].filter(id=>byId(id));
+ if(!ids.length){body.innerHTML=`<div class="drawer-empty"><div class="big">♡</div><h4>Wishlist masih kosong</h4><p>Ketuk ikon hati di produk untuk menyimpannya di sini. Wishlist tersimpan walau halaman dimuat ulang.</p></div>`;return;}
+ const shown=Math.min(wishShown.drawer,ids.length);
+ body.innerHTML=ids.slice(0,shown).map(id=>{const p=byId(id);return `
   <div class="cart-item">
     <div class="cart-thumb">${art(p,p.colors[cardColor[id]||0],false)}</div>
     <div><h4>${esc(p.name)}</h4><div class="meta">${rp(p.price)}${p.was?` · <s>${rp(p.was)}</s>`:""} · ${totalStock(p)>0?"stok tersedia":"stok habis"}</div>
     <div class="row"><button class="mini-btn" data-open="${p.id}">Pilih ukuran</button>
     <button class="remove-btn" data-wish="${p.id}">Hapus</button></div></div>
-  </div>`;}).join("");
+  </div>`;}).join("")+wishMoreHTML("drawer",shown,ids.length);
 }
 function cardHTML(p){
  const ci=Math.min(cardColor[p.id]||0,p.colors.length-1),col=p.colors[ci],sold=totalStock(p)===0;
@@ -2791,12 +2883,24 @@ function fmtDate(t){
   new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":")+" WIB";
 }
 function statusPill(o){return `<span class="status-pill ${o.status}">${STATUS_LABEL[o.status]}</span>`;}
-function orderItemsHTML(o){
- return `<div class="order-items">${o.items.map(i=>{const p=byId(i.id);
+/* collapsible hanya untuk Pesanan Saya pembeli. Lacak Pesanan adalah
+   detail satu pesanan yang memang dibuka pembeli, dan daftar penjual
+   adalah daftar kemas, jadi dua-duanya selalu menampilkan semua barang */
+function orderItemsHTML(o,collapsible){
+ const fold=!!collapsible&&o.items.length>ORDER_ITEMS_SHOWN;
+ return `<div class="order-items">${o.items.map((i,idx)=>{const p=byId(i.id);
   const thumb=p?art(p,p.colors.find(c=>c.n===i.color)||p.colors[0],false):"";
-  return `<div class="order-item"><div class="cart-thumb">${thumb}</div>
+  return `<div class="order-item"${fold&&idx>=ORDER_ITEMS_SHOWN?" data-order-extra hidden":""}><div class="cart-thumb">${thumb}</div>
    <div><h4>${esc(i.name)}</h4><div class="meta">Warna ${esc(i.color)} · Ukuran ${esc(i.size)} · ×${i.qty}</div></div>
-   <b class="o-price">${rp(i.price*i.qty)}</b></div>`;}).join("")}</div>`;
+   <b class="o-price">${rp(i.price*i.qty)}</b></div>`;}).join("")}</div>`
+  +(fold?orderMoreBtnHTML(o):"");
+}
+function orderMoreBtnHTML(o){
+ const rest=o.items.slice(ORDER_ITEMS_SHOWN);
+ const thumbs=rest.slice(0,3).map(i=>{const p=byId(i.id);
+  return p?`<span aria-hidden="true">${art(p,p.colors.find(c=>c.n===i.color)||p.colors[0],false)}</span>`:"";}).join("");
+ const label="Lihat selengkapnya (+"+rest.length+" barang)";
+ return `<button type="button" class="order-more-btn" data-kact="order-items-toggle" data-more-label="${label}" aria-expanded="false">${thumbs?`<span class="order-more-thumbs">${thumbs}</span>`:""}<span class="order-more-label">${label}</span><svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>`;
 }
 function orderSummaryRows(o){
  return `<div class="sum-row"><span>Subtotal</span><span>${rp(o.subtotal)}</span></div>
@@ -2809,7 +2913,7 @@ function orderSummaryRows(o){
 function reviewFor(orderCode,item){
  return DB.reviews.find(r=>r.orderCode===orderCode&&r.itemKey===item.id+"|"+item.color+"|"+item.size);
 }
-function orderActionsHTML(o){
+function orderActionsHTML(o,collapsible){
  const btns=[];
  if(o.status==="menunggu"){
   btns.push(`<button class="btn btn-dark btn-sm" data-kact="pay-order" data-arg="${o.code}">Bayar Sekarang</button>`);
@@ -2820,7 +2924,11 @@ function orderActionsHTML(o){
   o.items.forEach((i,idx)=>{
    const r=reviewFor(o.code,i);
    const canEdit=r&&Date.now()-r.createdAt<7*864e5;
-   btns.push(`<button class="btn ${r?"btn-outline":"btn-dark"} btn-sm" data-kact="review-item" data-arg="${o.code}|${idx}">${r?(canEdit?"Ubah Ulasan":"Ulasan Terkirim"):"Beri Ulasan"} · ${esc(i.name.split(" — ")[0])}</button>`);
+   /* tombol ulasan barang yang masih dilipat ikut dilipat, kalau tidak
+      pesanan selesai berisi banyak barang tetap panjang oleh tombolnya.
+      Aksi utama pesanan dan ulasan dua barang pertama selalu tampil */
+   const extra=collapsible&&o.items.length>ORDER_ITEMS_SHOWN&&idx>=ORDER_ITEMS_SHOWN;
+   btns.push(`<button class="btn ${r?"btn-outline":"btn-dark"} btn-sm" data-kact="review-item" data-arg="${o.code}|${idx}"${extra?" data-order-extra hidden":""}>${r?(canEdit?"Ubah Ulasan":"Ulasan Terkirim"):"Beri Ulasan"} · ${esc(i.name.split(" — ")[0])}</button>`);
   });
  }
  btns.push(`<button class="btn btn-outline btn-sm" data-kact="chat-open">Chat CS</button>`);
@@ -2829,15 +2937,15 @@ function orderActionsHTML(o){
 function orderCardHTML(o,showBuyer){
  return `<article class="order-card">
   <div class="order-head">
-   <div><span class="o-code">${o.code}</span> <span class="o-date">${fmtDate(o.createdAt)}</span>
+   <div><span class="o-code">${o.code}</span> <span class="o-date">${fmtDate(o.createdAt)} · ${o.items.length} barang</span>
    ${showBuyer?`<div class="small muted">${esc(o.buyer.name)} · ${esc(o.buyer.email)} · ${esc(o.buyer.phone)}</div>`:""}</div>
    ${statusPill(o)}
   </div>
-  ${orderItemsHTML(o)}
+  ${orderItemsHTML(o,!showBuyer)}
   ${orderSummaryRows(o)}
   <p class="small muted mt">${esc(o.courier.name)} ${esc(o.courier.service)} · estimasi ${esc(o.courier.eta)}${o.resi?` · Resi <b>${esc(o.resi)}</b>`:""}${o.payment?` · ${esc(o.payment)}`:""}${o.status==="menunggu"?` · Bayar sebelum <b>${fmtDate(o.deadline)}</b>`:""}</p>
   ${deliveryLineHTML(o)}
-  ${orderActionsHTML(o)}
+  ${orderActionsHTML(o,!showBuyer)}
  </article>`;
 }
 /* ---------- status pengiriman ----------
@@ -3099,6 +3207,7 @@ function currentCourier(){
  return opts.find(o=>o.id===coState.courierId)||opts[0];
 }
 function openCheckout(){
+ if(sellerShoppingBlock())return;
  if(!cart.length){toast("Keranjang masih kosong.");return;}
  clampCart();
  if(storeClosed()){toast("Toko tutup sementara. "+closedNotice());renderCart();return;}
@@ -3548,8 +3657,7 @@ function renderAccount(){
      <button class="btn btn-dark" type="submit" style="border-radius:12px">Simpan Alamat</button>
     </form>`;
  }else if(accState.tab==="wishlist"){
-  body=wishlist.size?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${[...wishlist].map(id=>cardHTML(byId(id))).join("")}</div>`
-   :`<div class="empty-state"><h3>Wishlist masih kosong</h3><p>Ketuk ikon hati di produk untuk menyimpannya di sini.</p></div>`;
+  body=wishAccountHTML();
  }else{
   body=`<div class="addr-card"><b>${esc(user.name)}</b><br>${esc(user.email)}${user.phone?"<br>"+esc(user.phone):""}</div>
    <form class="form-grid" id="passForm" novalidate style="max-width:460px">
@@ -4775,7 +4883,27 @@ document.addEventListener("click",e=>{
   $$("#reviewStars button").forEach((b,i)=>b.classList.toggle("on",i<reviewState.stars));
  }
  else if(act==="acc-mode"){accState.mode=arg;renderAccount();}
- else if(act==="acc-tab"){accState.tab=arg;renderAccount();}
+ else if(act==="acc-tab"){accState.tab=arg;if(arg==="wishlist")wishShown.account=WISH_PAGE;renderAccount();}
+ else if(act==="order-items-toggle"){
+  /* dibuka di tempat tanpa menggambar ulang akun, supaya posisi gulir
+     pembeli di daftar pesanan tidak melompat */
+  const card=el.closest(".order-card");if(!card)return;
+  const open=el.getAttribute("aria-expanded")!=="true";
+  card.querySelectorAll("[data-order-extra]").forEach(x=>x.hidden=!open);
+  el.setAttribute("aria-expanded",open?"true":"false");
+  const lab=el.querySelector(".order-more-label");
+  if(lab)lab.textContent=open?"Tutup":el.dataset.moreLabel;
+  /* sesudah dilipat tombolnya naik jauh; bawa lagi ke layar supaya
+     pembeli tetap berada di pesanan yang sama */
+  if(!open)el.scrollIntoView({block:"nearest"});
+ }
+ else if(act==="wish-more"||act==="wish-less"){
+  const scope=arg==="drawer"?"drawer":"account";
+  wishShown[scope]=act==="wish-more"?wishShown[scope]+WISH_PAGE:WISH_PAGE;
+  if(scope==="drawer"){renderWish();if(act==="wish-less")$("#wishBody").scrollTop=0;}
+  else{renderAccount();
+   if(act==="wish-less"){const t=$("#accountContent .tabs");if(t)t.scrollIntoView({block:"start"});}}
+ }
  else if(act==="buyer-logout"){
   DB.buyerEmail=null;syncUser();saveDB();updateSessionUI();closeAll();
   toast("Sampai jumpa! Kamu sudah keluar dari akun pembeli.");
@@ -4911,10 +5039,22 @@ applySettings();
 updateSessionUI();
 renderHome();renderCart();renderWish();updateBadges();
 document.addEventListener("click",e=>{
+ /* hati dan Kabari saya ada di dalam area kartu yang bisa diklik,
+    tetapi dua-duanya bukan membuka produk: menghapus wishlist atau
+    minta dikabari tidak boleh menutup akun yang sedang dibuka */
+ if(e.target.closest("[data-wish],[data-notify]"))return;
  if(e.target.closest("[data-open]")&&$("#accountWrap").classList.contains("open")){
   $("#accountWrap").classList.remove("open");$("#accountWrap").setAttribute("aria-hidden","true");
  }
 });
+/* drawer wishlist selalu dibuka dari 6 barang pertama lagi, bukan
+   meneruskan lipatan yang dibuka kunjungan sebelumnya */
+["#wishBtn","#bottomWish"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>{
+ if(DB.seller){sellerShoppingBlock();openSeller();return;}
+ wishShown.drawer=WISH_PAGE;renderWish();openLayer($("#wishDrawer"));$("#wishBody").scrollTop=0;};});
+["#cartBtn","#bottomCart"].forEach(sel=>{const b=$(sel);if(b)b.onclick=()=>{
+ if(DB.seller){sellerShoppingBlock();openSeller();return;}
+ renderCart();openLayer($("#cartDrawer"));};});
 $("#chatFab").onclick=openChat;
 $("#chatClose").onclick=()=>{$("#chatPanel").classList.remove("open");$("#chatPanel").setAttribute("aria-hidden","true");};
 $("#chatForm").onsubmit=e=>{

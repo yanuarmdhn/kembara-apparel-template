@@ -104,3 +104,17 @@ and verified fixed on the live demo. Test cases and reporting format are in
 - **Fix verification:** Repeated both notification clicks from the Selesai
   tab; Perlu Dikirim and Menunggu Pembayaran opened correctly with the
   order card highlighted.
+
+## BUG-09 — Buyer wishlist visible in seller session
+
+- **Found during:** buyer/seller session QA, 19 December 2026
+- **Steps to reproduce:** Add items to the buyer wishlist, log out, then log
+  in as seller.
+- **Expected:** Seller session shows no buyer wishlist or cart.
+- **Actual:** The buyer's wishlist carried over into the seller session.
+- **Severity:** Major session isolation issue.
+- **Status:** Fixed; seller session hides wishlist/cart icons, bottom nav
+  entries, badges, and hearts, locks drawers and checkout, and preserves
+  buyer data untouched for the next buyer login.
+- **Fix verification:** Buyer wishlist and cart intact after seller session;
+  seller saw no wishlist/cart entry points on mobile or desktop.
