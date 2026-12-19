@@ -558,6 +558,75 @@ body.seller-mode{padding-bottom:0}
 .timeline li.done::before{background:var(--olive);border-color:var(--olive)}
 .timeline b{display:block;font-size:14.5px}
 .timeline span{font-size:12.5px;color:var(--muted)}
+.timeline li.now::before{background:var(--olive);border-color:var(--olive-d);box-shadow:0 0 0 5px rgba(90,97,72,.18)}
+.timeline li.todo b{color:var(--muted);font-weight:600}
+/* status pengiriman: tahap paket yang sama untuk penjual dan pembeli.
+   Dikirim tampil penuh, Selesai ringkas dengan riwayat yang dilipat,
+   supaya tab Selesai yang panjang tetap cepat dipindai */
+.delivery-box{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.delivery-box.is-done{background:#EEF2E4;border-color:#C9D4B2}
+.delivery-head{display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;align-items:flex-start}
+.delivery-head>*{min-width:0}
+.delivery-kicker{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.delivery-box.is-done .delivery-kicker{color:#5C6650}
+.delivery-now{font-size:17px;font-weight:800;line-height:1.3;margin-top:5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.done-check{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--olive);color:#fff;font-size:12px;font-weight:900;flex:0 0 auto}
+.delivery-meta{font-size:13px;color:var(--muted);line-height:1.6;margin-top:5px;max-width:560px}
+.delivery-box.is-done .delivery-meta{color:#4E5944}
+.delivery-meta b{color:var(--ink)}
+.delivery-eta{text-align:right;flex:0 0 auto}
+.delivery-eta span{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.delivery-box.is-done .delivery-eta span{color:#5C6650}
+.delivery-eta b{display:block;font-size:15.5px;margin-top:5px;line-height:1.35;overflow-wrap:anywhere}
+.delivery-eta .d-resi{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.02em;text-transform:none;margin-top:3px;overflow-wrap:anywhere}
+.delivery-late{display:inline-block;background:#F6D5D5;color:#991B1B;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.delivery-late-note{font-size:13px;line-height:1.6;color:#7A2A21;background:#FAE9E6;border:1px solid #EBC7BF;border-radius:10px;padding:10px 13px;margin-top:12px}
+.delivery-steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px}
+.delivery-steps li{position:relative;text-align:center;padding:24px 5px 0;min-width:0}
+.delivery-steps li::before{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:var(--line)}
+.delivery-steps li:first-child::before{display:none}
+.delivery-steps li.done::before,.delivery-steps li.now::before{background:var(--olive)}
+.d-dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--paper);border:2.5px solid var(--line);display:grid;place-items:center;font-size:9px;font-weight:900;color:#fff;z-index:1;line-height:1}
+.delivery-box.is-done .d-dot{background:#EEF2E4}
+.delivery-steps li.done .d-dot{background:var(--olive);border-color:var(--olive)}
+.delivery-steps li.now .d-dot{width:18px;height:18px;top:-1px;background:var(--olive);border-color:var(--olive-d);box-shadow:0 0 0 5px rgba(90,97,72,.18)}
+.delivery-steps b{display:block;font-size:12.5px;line-height:1.35}
+.delivery-steps li.now b{font-weight:800}
+.delivery-steps li.todo b{color:var(--muted);font-weight:600}
+.delivery-steps .d-time{display:block;font-size:11px;color:var(--muted);line-height:1.45;margin-top:3px}
+.delivery-box.is-done .delivery-steps .d-time{color:#5C6650}
+.delivery-details{margin-top:12px;border-top:1px solid #C9D4B2}
+.delivery-details summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:8px 0 2px;font-size:13px;font-weight:700;color:var(--olive-d)}
+.delivery-details summary::-webkit-details-marker{display:none}
+.delivery-details summary::after{content:"+";font-size:18px;font-weight:600;line-height:1}
+.delivery-details[open] summary::after{content:"\2013"}
+.delivery-details .delivery-steps{margin-top:12px;margin-bottom:6px}
+.label-reprint{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:12px}
+.label-reprint p{font-size:12.5px;color:var(--muted)}
+.label-reprint .mini-btn{min-height:36px;padding:6px 14px;font-size:12.5px;border-color:var(--line);color:var(--muted)}
+.label-reprint .mini-btn:hover{border-color:var(--ink);color:#F4F1EA}
+@media (hover:none){.label-reprint .mini-btn:hover{background:transparent;border-color:var(--line);color:var(--muted)}}
+.delivery-line{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:10px;font-size:13px;line-height:1.55}
+.delivery-line b{color:var(--olive-d)}
+.delivery-line span{color:var(--muted)}
+.delivery-track-note{display:flex;flex-wrap:wrap;gap:3px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin-top:14px;font-size:13.5px;line-height:1.55}
+.delivery-track-note span{color:var(--muted)}
+@media (max-width:700px){
+ .delivery-box{padding:15px 16px}
+ .delivery-eta{text-align:left}
+ /* lima tahap sejajar tidak terbaca di HP, jadi ditumpuk vertikal */
+ .delivery-steps{grid-template-columns:1fr;margin-top:16px}
+ .delivery-steps li{text-align:left;padding:0 0 17px 33px}
+ .delivery-steps li:last-child{padding-bottom:2px}
+ .delivery-steps li::before{left:7px;top:19px;bottom:-1px;width:2px;height:auto;background:var(--line)}
+ .delivery-steps li:first-child::before{display:block}
+ .delivery-steps li:last-child::before{display:none}
+ .delivery-steps li.done::before{background:var(--olive)}
+ .delivery-steps li.now::before{background:var(--line)}
+ .d-dot{left:0;transform:none}
+ .delivery-steps b{display:inline;font-size:13.5px}
+ .delivery-steps .d-time{display:inline;margin:0 0 0 8px;font-size:11.5px}
+}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .checkout-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:start}
@@ -2674,19 +2743,173 @@ function orderCardHTML(o,showBuyer){
   ${orderItemsHTML(o)}
   ${orderSummaryRows(o)}
   <p class="small muted mt">${esc(o.courier.name)} ${esc(o.courier.service)} · estimasi ${esc(o.courier.eta)}${o.resi?` · Resi <b>${esc(o.resi)}</b>`:""}${o.payment?` · ${esc(o.payment)}`:""}${o.status==="menunggu"?` · Bayar sebelum <b>${fmtDate(o.deadline)}</b>`:""}</p>
+  ${deliveryLineHTML(o)}
   ${orderActionsHTML(o)}
  </article>`;
 }
-function timelineHTML(o){
+/* ---------- status pengiriman ----------
+   Satu model untuk Seller Centre, Lacak Pesanan, dan Pesanan Saya,
+   supaya penjual dan pembeli selalu melihat posisi paket yang sama.
+   Tahapnya dihitung dari tanggal diserahkan ke kurir dan estimasi
+   layanan yang dipilih saat checkout, bukan disimpan terpisah, jadi
+   pesanan lama di perangkat ini pun langsung punya status yang masuk
+   akal. Hub dan tujuan diambil dari alamat penerima; toko mengirim
+   dari Jakarta. Lama perjalanan tiap pesanan tetap (diturunkan dari
+   kode dan resinya), tidak berubah tiap halaman dibuka. */
+function etaWindowMs(o){
+ const eta=String((o.courier&&o.courier.eta)||"");
+ const nums=(eta.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(",",".")));
+ const unit=/jam/i.test(eta)?36e5:864e5;
+ if(!nums.length)return{min:2*864e5,max:4*864e5,hours:false};
+ const min=Math.min(...nums)*unit,max=Math.max(...nums)*unit;
+ return{min,max:Math.max(max,min),hours:unit===36e5};
+}
+function fmtDay(t){
+ return new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+}
+function fmtClock(t){
+ return new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":");
+}
+function fmtStepTime(t){
+ const d=new Date(t);
+ const day=d.toLocaleDateString("id-ID",d.getFullYear()===new Date().getFullYear()
+  ?{day:"numeric",month:"short"}:{day:"numeric",month:"short",year:"numeric"});
+ return day+" · "+fmtClock(t);
+}
+function arrivalLabel(o,shipped,win){
+ const a=shipped+win.min,b=shipped+win.max;
+ if(win.hours){
+  if(a===b)return fmtDate(a);
+  return new Date(a).toDateString()===new Date(b).toDateString()
+   ?fmtDay(a)+" · "+fmtClock(a)+"–"+fmtClock(b)+" WIB"
+   :fmtDate(a)+" – "+fmtDate(b);
+ }
+ const da=new Date(a),db=new Date(b);
+ if(da.toDateString()===db.toDateString())return fmtDay(a);
+ if(da.getMonth()===db.getMonth()&&da.getFullYear()===db.getFullYear())
+  return da.getDate()+"–"+db.getDate()+" "
+   +db.toLocaleDateString("id-ID",{month:"short",year:"numeric"});
+ if(da.getFullYear()===db.getFullYear())
+  return da.toLocaleDateString("id-ID",{day:"numeric",month:"short"})
+   +" – "+fmtDay(b);
+ return fmtDay(a)+" – "+fmtDay(b);
+}
+function deliveryInfo(o){
+ if(!["dikirim","selesai"].includes(o.status))return null;
+ const kota=(o.address&&o.address.kota)||"kota tujuan";
+ const kec=(o.address&&o.address.kecamatan)||kota;
+ const kurir=(o.courier&&o.courier.name)||"kurir";
+ const shipped=o.shippedAt||o.processedAt||o.createdAt;
+ const processed=Math.min(o.processedAt||shipped-3*36e5,shipped);
+ const win=etaWindowMs(o);
+ const seed=String(o.code||"")+"|"+String(o.resi||"");
+ let h=0;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;
+ const planned=win.min+(win.max-win.min)*(.25+((h%100)/100)*.55);
+ const done=o.status==="selesai";
+ const lastHistory=o.history&&o.history.length?o.history[o.history.length-1].t:null;
+ const received=done?(o.receivedAt||lastHistory||shipped+planned):null;
+ const end=done?Math.max(received,shipped+6e4):shipped+planned;
+ const span=Math.max(end-shipped,6e4);
  const steps=[
-  ["Pesanan dibuat",o.createdAt],
-  ["Pembayaran diterima",o.paidAt],
-  ["Pesanan diproses dan dikemas",o.processedAt],
-  ["Pesanan dikirim"+(o.resi?" · Resi "+o.resi:""),o.shippedAt],
-  ["Pesanan diterima",o.receivedAt]
+  {label:"Pesanan diproses",headline:"Pesanan diproses",t:processed,
+   text:"Paket dikemas di gudang KEMBARA, Jakarta."},
+  {label:"Diserahkan ke kurir",headline:"Diserahkan ke "+kurir+" di Jakarta",t:shipped,
+   text:"Paket diterima "+kurir+" di Jakarta dan berangkat ke "+kota+"."},
+  {label:"Transit di hub",headline:"Transit di hub "+kota,t:shipped+span*.3,
+   text:"Paket transit dan disortir di hub "+kota+"."},
+  {label:"Dalam pengantaran",headline:"Dalam pengantaran ke "+kec,t:shipped+span*.75,
+   text:"Kurir membawa paket menuju alamat di Kec. "+kec+", "+kota+"."},
+  {label:"Terkirim",headline:"Terkirim & diterima",t:done?end:null,
+   text:done?"Paket diterima oleh "+o.buyer.name+" di "+kota+".":""}
  ];
- if(o.status==="batal")steps.push(["Pesanan dibatalkan",o.history[o.history.length-1].t]);
- return `<ol class="timeline">${steps.map(([label,t])=>`<li class="${t?"done":""}"><b>${esc(label)}</b><span>${t?fmtDate(t):"Menunggu"}</span></li>`).join("")}</ol>`;
+ const now=Date.now();
+ let current=1;
+ if(done)current=4;
+ else for(let i=1;i<4;i++)if(now>=steps[i].t)current=i;
+ return{steps,current,done,shipped,received:done?end:null,kota,kec,kurir,
+  overdue:!done&&now>shipped+win.max,arrival:arrivalLabel(o,shipped,win)};
+}
+function deliveryStepsHTML(info){
+ return `<ol class="delivery-steps">${info.steps.map((st,i)=>{
+  const state=info.done||i<info.current?"done":i===info.current?"now":"todo";
+  return `<li class="${state}"${state==="now"?' aria-current="step"':""}>
+   <span class="d-dot" aria-hidden="true">${state==="done"?"✓":""}</span>
+   <b>${esc(st.label)}</b>
+   <span class="d-time">${state==="todo"?"Menunggu":fmtStepTime(st.t)}</span></li>`;
+ }).join("")}</ol>`;
+}
+/* Kartu status di Seller Centre. Dikirim: posisi paket jadi isi utama,
+   label tinggal cetak ulang kecil. Selesai: label sudah tidak berguna,
+   diganti bukti terima dan riwayat yang dilipat. */
+function sellerDeliveryHTML(o){
+ const info=deliveryInfo(o);
+ if(!info)return "";
+ if(info.done)return `<div class="delivery-box is-done">
+   <div class="delivery-head">
+    <div><div class="delivery-kicker">Status pengiriman</div>
+     <div class="delivery-now"><span class="done-check" aria-hidden="true">✓</span>Terkirim &amp; diterima</div>
+     <p class="delivery-meta">Diterima oleh <b>${esc(o.buyer.name)}</b> · ${fmtDate(info.received)} di ${esc(info.kota)}</p></div>
+    <div class="delivery-eta"><span>Kurir · Resi</span>
+     <b>${esc(o.courier.name)} ${esc(o.courier.service)}</b>
+     ${o.resi?`<span class="d-resi">${esc(o.resi)}</span>`:""}</div>
+   </div>
+   <details class="delivery-details">
+    <summary>Lihat riwayat pengiriman</summary>
+    ${deliveryStepsHTML(info)}
+   </details>
+  </div>`;
+ const st=info.steps[info.current];
+ return `<div class="delivery-box">
+   <div class="delivery-head">
+    <div><div class="delivery-kicker">Status pengiriman</div>
+     <div class="delivery-now">${esc(st.headline)}${info.overdue?' <span class="delivery-late">Melewati estimasi</span>':""}</div>
+     <p class="delivery-meta">Terakhir diperbarui ${fmtDate(st.t)} · ${esc(st.text)}</p></div>
+    <div class="delivery-eta"><span>${info.overdue?"Estimasi awal tiba":"Perkiraan tiba"}</span>
+     <b>${esc(info.arrival)}</b></div>
+   </div>
+   ${deliveryStepsHTML(info)}
+   ${info.overdue?`<p class="delivery-late-note">Paket sudah melewati estimasi awal kurir dan tercatat masih dalam pengantaran. Bila belum sampai hari ini, hubungi ${esc(info.kurir)} dengan nomor resi ${esc(o.resi||"pesanan ini")}.</p>`:""}
+  </div>
+  <div class="label-reprint">
+   <p>Label paket rusak?</p>
+   <button class="mini-btn" data-kact="label-preview" data-arg="${o.code}">Pratinjau Label A6</button>
+   <button class="mini-btn" data-kact="label-pdf" data-arg="${o.code}">Cetak Ulang Label PDF</button>
+  </div>`;
+}
+function deliveryLineHTML(o){
+ const info=deliveryInfo(o);
+ if(!info)return "";
+ if(info.done)return `<p class="delivery-line"><b>Terkirim &amp; diterima</b><span>${fmtDate(info.received)}</span></p>`;
+ return `<p class="delivery-line"><b>${esc(info.steps[info.current].headline)}</b><span>${info.overdue?"Estimasi awal tiba":"Perkiraan tiba"} ${esc(info.arrival)}</span></p>`;
+}
+function timelineHTML(o){
+ if(o.status==="batal"){
+  const steps=[["Pesanan dibuat",o.createdAt,"done",""]];
+  if(o.paidAt)steps.push(["Pembayaran diterima",o.paidAt,"done",""]);
+  steps.push(["Pesanan dibatalkan",o.history[o.history.length-1].t,"done",""]);
+  return `<ol class="timeline">${steps.map(([label,t])=>`<li class="done"><b>${esc(label)}</b><span>${fmtDate(t)}</span></li>`).join("")}</ol>`;
+ }
+ const info=deliveryInfo(o);
+ const kota=(o.address&&o.address.kota)||"kota tujuan";
+ const delivery=info?info.steps.map((st,i)=>({
+   label:st.label+(i===1&&o.resi?" · Resi "+o.resi:""),
+   t:info.done||i<=info.current?st.t:null,
+   state:info.done||i<info.current?"done":i===info.current?"now":"todo",
+   text:info.done||i<=info.current?st.text:""}))
+  :[{label:"Pesanan diproses",t:o.processedAt,state:o.processedAt?"done":"todo",
+     text:o.processedAt?"Paket dikemas di gudang KEMBARA, Jakarta.":""},
+    {label:"Diserahkan ke kurir",t:null,state:"todo",text:""},
+    {label:"Transit di hub",t:null,state:"todo",text:""},
+    {label:"Dalam pengantaran",t:null,state:"todo",text:""},
+    {label:"Terkirim",t:null,state:"todo",text:""}];
+ const steps=[
+  {label:"Pesanan dibuat",t:o.createdAt,state:"done",text:""},
+  {label:"Pembayaran diterima",t:o.paidAt,state:o.paidAt?"done":"todo",text:""},
+  ...delivery
+ ];
+ const note=info&&!info.done?`<p class="delivery-track-note"><b>${esc(info.steps[info.current].headline)}</b><span>${info.overdue?"Estimasi awal tiba":"Perkiraan tiba"} ${esc(info.arrival)} · tujuan ${esc(kota)}</span></p>`
+  :info?`<p class="delivery-track-note"><b>Terkirim &amp; diterima</b><span>${fmtDate(info.received)} · diterima oleh ${esc(o.buyer.name)}</span></p>`:"";
+ return note+`<ol class="timeline">${steps.map(st=>`<li class="${st.state}"><b>${esc(st.label)}</b><span>${st.t?fmtDate(st.t):"Menunggu"}${st.text?" · "+esc(st.text):""}</span></li>`).join("")}</ol>`;
 }
 /* ---------- product detail + reviews + share ---------- */
 function openDetail(id){
@@ -3478,7 +3701,7 @@ function renderSeller(){
   ["voucher","Voucher",0],["notifikasi","Notifikasi",unread],["pengaturan","Pengaturan",0]];
  const titles={ringkasan:["Ringkasan Toko","Kinerja penjualan, stok, dan pesanan yang butuh perhatianmu."],
   produk:["Produk","Kelola katalog dan stok per warna dan ukuran. Perubahan langsung tampil di toko."],
-  pesanan:["Pesanan","Proses pesanan yang sudah dibayar, input resi, kirim, dan cetak label A6."],
+  pesanan:["Pesanan","Kemas pesanan yang sudah dibayar, cetak label A6, lalu pantau paketnya sampai diterima pembeli."],
   transaksi:["Transaksi & Pencairan","Pendapatan dari pesanan terbayar, biaya layanan, dan dana yang dicairkan."],
   ulasan:["Ulasan Pembeli","Balas ulasan untuk membangun kepercayaan, atau sembunyikan yang tidak pantas."],
   voucher:["Voucher","Buat dan kelola voucher yang tampil untuk pembeli di halaman checkout."],
@@ -3883,7 +4106,9 @@ function sellerOrders(){
     ${statusPill(o)}</div>
     ${orderItemsHTML(o)}
     ${orderSummaryRows(o)}
-    <p class="small muted mt">${esc(o.courier.name)} ${esc(o.courier.service)} · estimasi ${esc(o.courier.eta)}${o.payment?" · "+esc(o.payment):""}${o.resi?" · Resi <b>"+esc(o.resi)+"</b>":""}</p>
+    ${o.status==="selesai"
+     ?(o.payment?`<p class="small muted mt">Dibayar via ${esc(o.payment)}${o.paidAt?" · "+fmtDate(o.paidAt):""}</p>`:"")
+     :`<p class="small muted mt">${esc(o.courier.name)} ${esc(o.courier.service)} · estimasi ${esc(o.courier.eta)}${o.payment?" · "+esc(o.payment):""}${o.resi?" · Resi <b>"+esc(o.resi)+"</b>":""}</p>`}
     ${o.status==="menunggu"?`<p class="small" style="color:var(--sale);font-weight:700;margin-top:9px">Belum dibayar, batas ${fmtDate(o.deadline)}. Pesanan belum bisa diproses atau dikirim sebelum pembayaran diterima.</p>
      <div class="order-actions"><button class="btn btn-danger btn-sm" data-kact="seller-cancel" data-arg="${o.code}">Batalkan Pesanan</button></div>`:""}
     ${o.status==="perlu_dikirim"?`
@@ -3900,11 +4125,15 @@ function sellerOrders(){
        </div>
       </div>
       <div class="form-err"></div>
+      <div>
+       <div class="order-actions" style="margin-top:0">
+        <button class="btn btn-outline btn-sm" type="button" data-kact="label-preview" data-arg="${o.code}">Pratinjau Label A6</button>
+        <button class="btn btn-dark btn-sm" type="button" data-kact="label-pdf" data-arg="${o.code}">Unduh Label PDF</button>
+       </div>
+       <p class="small muted" style="margin-top:9px">Buat atau input resi dulu, cetak labelnya, lalu tempel di paket sebelum diserahkan ke kurir.</p>
+      </div>
      </form>`:""}
-    ${["dikirim","selesai"].includes(o.status)?`<div class="order-actions">
-      <button class="btn btn-outline btn-sm" data-kact="label-preview" data-arg="${o.code}">Pratinjau Label A6</button>
-      <button class="btn btn-dark btn-sm" data-kact="label-pdf" data-arg="${o.code}">Unduh Label PDF</button>
-     </div>`:""}
+    ${sellerDeliveryHTML(o)}
    </article>`).join("")
   :`<div class="empty-state"><h3>Tidak ada pesanan di tahap ini</h3><p>Pesanan dengan status ${STATUS_LABEL[sellerState.orderTab]||sellerState.orderTab} akan muncul di sini.</p></div>`}`;
  $$("[data-ship-form]").forEach(form=>{
@@ -4124,8 +4353,24 @@ function labelData(o){
   grams,kg:Math.max(1,Math.ceil(grams/1000)),payment:o.payment||"-",total:o.total,
   date:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})};
 }
+/* Di Perlu Dikirim label dicetak sebelum paket berangkat, jadi nomor
+   resi diambil dari kolom form (hasil Buat Resi atau ketikan penjual)
+   dan disimpan tanpa mengubah status pesanan. */
+function syncShipFormResi(o){
+ const form=document.querySelector('[data-ship-form="'+o.code+'"]');
+ if(!form)return !!o.resi;
+ const resi=String(form.elements.resi.value||"").trim().toUpperCase();
+ if(resi.length<6){
+  form.querySelector(".form-err").textContent="Buat atau input nomor resi dulu (minimal 6 karakter), lalu cetak labelnya.";
+  form.elements.resi.focus();
+  return false;
+ }
+ form.querySelector(".form-err").textContent="";
+ if(o.resi!==resi){o.resi=resi;saveDB();}
+ return true;
+}
 function openLabelPreview(code){
- const o=DB.orders.find(x=>x.code===code);if(!o||!o.resi)return;
+ const o=DB.orders.find(x=>x.code===code);if(!o||!syncShipFormResi(o))return;
  const d=labelData(o);
  $("#labelContent").innerHTML=`
   <h2>Label Pengiriman</h2>
@@ -4415,7 +4660,7 @@ document.addEventListener("click",e=>{
  else if(act==="label-preview"){openLabelPreview(arg);}
  else if(act==="label-pdf"){
   const o=DB.orders.find(x=>x.code===arg);
-  if(o&&o.resi){downloadBlob(buildLabelPdfBlob(labelData(o)),"label-"+o.code+"-"+o.resi+".pdf");
+  if(o&&syncShipFormResi(o)){downloadBlob(buildLabelPdfBlob(labelData(o)),"label-"+o.code+"-"+o.resi+".pdf");
    toast("Label PDF A6 untuk "+o.code+" diunduh.");}
  }
  else if(act==="download-csv"){
