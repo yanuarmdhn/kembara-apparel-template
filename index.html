@@ -489,6 +489,30 @@ footer.site{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line);bac
 /* ===== Kala-level system additions, Kembara visual language ===== */
 body.is-buyer [data-role-entry="seller"]{display:none!important}
 body.is-seller [data-role-entry="buyer"]{display:none!important}
+/* masuk sebagai penjual: tombol akun jadi pill toko berlabel Seller dan
+   langsung membuka dashboard, tanpa dropdown Lacak/Seller/Bantuan,
+   karena pesanan dan semuanya sudah ada di Seller Centre */
+body.is-seller .account-menu{display:none!important}
+body.is-seller .mm-services [data-kact="open-tracking"]{display:none}
+body.is-seller #accountBtn{width:auto;height:40px;padding:0 13px 0 11px;border-radius:99px;background:var(--ink);color:#F4F1EA;display:inline-flex;align-items:center;gap:7px;flex:0 0 auto}
+body.is-seller #accountBtn:hover{background:var(--olive-d)}
+body.is-seller #accountBtn svg{width:19px;height:19px;stroke:#F4F1EA;flex:0 0 auto}
+.seller-btn-label{font-size:13px;font-weight:800;letter-spacing:.01em;line-height:1}
+.seller-dot{width:7px;height:7px;border-radius:50%;background:#B7C77E;flex:0 0 auto}
+@media (max-width:820px){
+  /* pill Seller lebih lebar dari ikon orang; cari dan keranjang di header
+     disembunyikan khusus sesi penjual karena Cari dan Keranjang tetap ada
+     di navigasi bawah, supaya logo tengah tidak tertimpa pill */
+  body.is-seller #searchBtn,body.is-seller #cartBtn{display:none}
+  body.is-seller #accountBtn{height:38px;padding:0 11px 0 9px;gap:6px}
+  body.is-seller #accountBtn svg{width:18px;height:18px}
+  .seller-btn-label{font-size:12.5px}
+}
+@media (max-width:380px){
+  body.is-seller #accountBtn{height:36px;padding:0 9px 0 8px;gap:5px}
+  .seller-btn-label{font-size:12px}
+  .seller-dot{display:none}
+}
 body.seller-mode footer.site,body.seller-mode .bottom-nav{display:none!important}
 body.seller-mode{padding-bottom:0}
 .faq-list{max-width:860px}
@@ -1859,8 +1883,12 @@ $("#searchBtn").onclick=openSearch;
 $("#bottomSearch").onclick=openSearch;
 $("#searchClose").onclick=closeAll;
 $("#searchInput").addEventListener("input",e=>renderSearch(e.target.value.trim()));
-function closeAccountMenu(){$("#accountMenu").classList.remove("open");$("#accountBtn").setAttribute("aria-expanded","false");}
-$("#accountBtn").onclick=()=>{const m=$("#accountMenu");const open=m.classList.toggle("open");$("#accountBtn").setAttribute("aria-expanded",open?"true":"false");};
+function closeAccountMenu(){$("#accountMenu").classList.remove("open");if(!document.body.classList.contains("is-seller"))$("#accountBtn").setAttribute("aria-expanded","false");}
+$("#accountBtn").onclick=()=>{
+ /* penjual: tidak ada pilihan menu, sekali klik langsung dashboard Seller Centre */
+ if(document.body.classList.contains("is-seller")){closeAccountMenu();sellerState.tab="ringkasan";openSeller();return;}
+ const m=$("#accountMenu");const open=m.classList.toggle("open");$("#accountBtn").setAttribute("aria-expanded",open?"true":"false");
+};
 $("#accountMenuBtn").onclick=()=>{closeAccountMenu();renderAccount();openLayer($("#accountWrap"));};
 document.addEventListener("click",e=>{if(!e.target.closest(".account-wrap")||e.target.closest(".account-menu button"))closeAccountMenu();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAccountMenu();});
@@ -2079,7 +2107,23 @@ function updateSessionUI(){
    :"Urban outdoor apparel · Jakarta";
  }
  const acc=$("#accountBtn");
- if(acc)acc.setAttribute("aria-label",user?"Akun "+user.name:"Akun");
+ if(acc){
+  if(DB.seller){
+   /* ikon toko + label Seller + titik hijau: kelihatan sesi penjual,
+      bukan ikon orang generik. Dropdown tidak dipakai lagi. */
+   acc.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8 5 3.5h14L20.5 8"/><path d="M3.5 8a2.83 2.83 0 0 0 5.67 0 2.83 2.83 0 0 0 5.66 0 2.83 2.83 0 0 0 5.67 0"/><path d="M5 11.5V20.5h14v-9"/><path d="M9.5 20.5v-5h5v5"/></svg><span class="seller-btn-label">Seller</span><span class="seller-dot" aria-hidden="true"></span>';
+   acc.setAttribute("aria-label","Seller Centre, masuk sebagai penjual "+DB.settings.name);
+   acc.title="Seller Centre · "+DB.settings.name;
+   acc.removeAttribute("aria-haspopup");acc.removeAttribute("aria-expanded");
+   const menu=$("#accountMenu");if(menu)menu.classList.remove("open");
+  }else{
+   acc.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+   acc.setAttribute("aria-label",user?"Akun "+user.name:"Akun");
+   acc.title="";
+   acc.setAttribute("aria-haspopup","true");
+   if(!acc.hasAttribute("aria-expanded"))acc.setAttribute("aria-expanded","false");
+  }
+ }
 }
 function voucherDef(code){return DB.vouchers.find(v=>v.code===String(code||"").toUpperCase());}
 function clampCart(){
