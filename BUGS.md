@@ -86,3 +86,21 @@ and verified fixed on the live demo. Test cases and reporting format are in
 - **Status:** Fixed; desktop header simplified and duplicates removed.
 - **Fix verification:** Desktop reload and screenshot refresh; header is
   balanced with no duplicates, mobile header unaffected.
+
+## BUG-08 — Seller notifications opened the wrong order tab
+
+- **Found during:** Seller Centre QA, 19 December 2026
+- **Steps to reproduce:** Open Pesanan, select the Selesai tab, then open
+  Notifikasi and click Buka on a "Pesanan perlu dikirim" or
+  "Menunggu pembayaran" notification.
+- **Expected:** The Pesanan tab matching the order status opens with that
+  order highlighted.
+- **Actual:** The last-opened tab (Selesai) stayed active for both
+  notification types.
+- **Severity:** Major for seller order handling.
+- **Status:** Fixed; notifications now carry the order code, switch to the
+  matching status tab, highlight and scroll to the order card, and mark the
+  notification read. Low-stock notifications open the product form directly.
+- **Fix verification:** Repeated both notification clicks from the Selesai
+  tab; Perlu Dikirim and Menunggu Pembayaran opened correctly with the
+  order card highlighted.

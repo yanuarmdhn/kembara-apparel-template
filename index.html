@@ -512,7 +512,8 @@ body.seller-mode{padding-bottom:0}
 .status-pill.dikirim{background:#E4DEF7;color:#5B21B6}
 .status-pill.selesai{background:#D9EAD3;color:#276738}
 .status-pill.batal{background:#F6D5D5;color:#991B1B}
-.order-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.order-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:96px}
+.order-card.is-highlight{border-color:var(--olive-d);box-shadow:0 0 0 1.5px var(--olive-d)}
 .order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .order-head .o-code{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px}
 .order-head .o-date{color:var(--muted);font-size:12.5px}
@@ -3150,7 +3151,7 @@ function openChat(){
 <script>
 "use strict";
 /* ---------- Seller Centre ---------- */
-let sellerState={tab:"ringkasan",orderTab:"perlu_dikirim",editId:null,productQ:"",forgot:false};
+let sellerState={tab:"ringkasan",orderTab:"perlu_dikirim",editId:null,productQ:"",forgot:false,highlightOrder:null};
 function openSeller(){
  closeAll();
  if(DB.buyerEmail&&!DB.seller){toast("Kamu sedang masuk sebagai pembeli. Keluar dulu untuk membuka Seller Centre.");return;}
@@ -3164,8 +3165,8 @@ function openSeller(){
 function sellerNotifications(){
  const list=[];
  DB.orders.forEach(o=>{
-  if(o.status==="perlu_dikirim")list.push({id:"ord-"+o.code,icon:"!",title:"Pesanan perlu dikirim",text:o.code+" dari "+o.buyer.name+" sudah dibayar "+rp(o.total)+". Proses dan kirim sebelum estimasi terlambat.",tab:"pesanan"});
-  if(o.status==="menunggu")list.push({id:"pay-"+o.code,icon:"Rp",title:"Menunggu pembayaran",text:o.code+" dari "+o.buyer.name+" sebesar "+rp(o.total)+", batas bayar "+fmtDate(o.deadline)+".",tab:"pesanan"});
+  if(o.status==="perlu_dikirim")list.push({id:"ord-"+o.code,icon:"!",title:"Pesanan perlu dikirim",text:o.code+" dari "+o.buyer.name+" sudah dibayar "+rp(o.total)+". Proses dan kirim sebelum estimasi terlambat.",tab:"pesanan",orderCode:o.code});
+  if(o.status==="menunggu")list.push({id:"pay-"+o.code,icon:"Rp",title:"Menunggu pembayaran",text:o.code+" dari "+o.buyer.name+" sebesar "+rp(o.total)+", batas bayar "+fmtDate(o.deadline)+".",tab:"pesanan",orderCode:o.code});
  });
  PRODUCTS.forEach(p=>{
   sizesOf(p).forEach(s=>{
@@ -3173,7 +3174,7 @@ function sellerNotifications(){
    if(n<=3){
     const perColor=p.colors.map((c,ci)=>c.n+" "+stockFor(p,ci,s)).join(", ");
     list.push({id:"stock-"+p.id+"-"+s,icon:"◐",title:n===0?"Stok habis":"Stok menipis",
-     text:p.name+" ukuran "+s+" tersisa "+n+" pcs gabungan warna ("+perColor+").",tab:"produk"});
+     text:p.name+" ukuran "+s+" tersisa "+n+" pcs gabungan warna ("+perColor+").",tab:"produk",productId:p.id});
    }
   });
  });
@@ -3455,7 +3456,7 @@ function sellerOrders(){
     const n=DB.orders.filter(o=>o.status===id).length;
     return `<button class="${sellerState.orderTab===id?"on":""}" data-kact="order-tab" data-arg="${id}">${label}${n?`<span class="tab-count">${n}</span>`:""}</button>`;
   }).join("")}</div>
-  ${list.length?list.map(o=>`<article class="order-card">
+  ${list.length?list.map(o=>`<article class="order-card ${sellerState.highlightOrder===o.code?"is-highlight":""}" data-order-code="${esc(o.code)}">
     <div class="order-head"><div><span class="o-code">${o.code}</span> <span class="o-date">${fmtDate(o.createdAt)}</span>
      <div class="small muted">${esc(o.buyer.name)} · ${esc(o.buyer.phone)} · ${esc(o.buyer.email)}</div>
      <div class="small muted">${esc(o.address.jalan)}, Kel. ${esc(o.address.kelurahan)}, Kec. ${esc(o.address.kecamatan)}, ${esc(o.address.kota)}, ${esc(o.address.provinsi)} ${esc(o.address.kodePos)}${o.address.catatan?" · Catatan: "+esc(o.address.catatan):""}</div></div>
@@ -3623,7 +3624,7 @@ function sellerNotifs(){
   ${list.length?list.map(n=>`<div class="notif-item ${DB.notifRead.includes(n.id)?"":"unread"}">
     <div class="n-icon">${n.icon}</div>
     <div style="flex:1"><h3 style="font-size:15px;font-weight:800">${esc(n.title)}</h3><p>${esc(n.text)}</p></div>
-    <button class="mini-btn" data-kact="seller-tab" data-arg="${n.tab}">Buka</button>
+    <button class="mini-btn" data-kact="notif-open" data-arg="${n.orderCode?"order|"+esc(n.orderCode):"product|"+n.productId}|${esc(n.id)}">Buka</button>
    </div>`).join("")
   :`<div class="empty-state"><h3>Semua aman</h3><p>Tidak ada stok menipis atau pesanan yang menunggu tindakan.</p></div>`}
  </div>`;
@@ -3921,8 +3922,26 @@ document.addEventListener("click",e=>{
   DB.seller=false;syncUser();saveDB();updateSessionUI();closeAll();goHome();
   toast("Kamu sudah keluar dari Seller Centre.");
  }
- else if(act==="seller-tab"){sellerState.tab=arg;renderSeller();}
- else if(act==="order-tab"){sellerState.orderTab=arg;renderSeller();}
+ else if(act==="seller-tab"){sellerState.tab=arg;sellerState.highlightOrder=null;renderSeller();}
+ else if(act==="order-tab"){sellerState.orderTab=arg;sellerState.highlightOrder=null;renderSeller();}
+ else if(act==="notif-open"){
+  const [kind,key,notifId]=arg.split("|");
+  if(notifId&&!DB.notifRead.includes(notifId)){DB.notifRead.push(notifId);saveDB();}
+  if(kind==="order"){
+   expireOrders(false);
+   const o=DB.orders.find(x=>x.code===key);
+   if(!o){toast("Pesanan "+key+" tidak ditemukan.");renderSeller();return;}
+   /* tab follows the order's current status, never the tab left open last time */
+   sellerState.tab="pesanan";sellerState.orderTab=o.status;sellerState.highlightOrder=o.code;
+   renderSeller();
+   setTimeout(()=>{const card=document.querySelector('[data-order-code="'+o.code+'"]');
+    if(card)card.scrollIntoView({behavior:"smooth",block:"start"});},40);
+  }else if(kind==="product"&&byId(+key)){
+   sellerState.tab="produk";sellerState.productQ="";sellerState.editId=+key;sellerState.highlightOrder=null;
+   renderSeller();
+   setTimeout(()=>{const f=$("#productFormPanel");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});},40);
+  }else{renderSeller();}
+ }
  else if(act==="new-product"){sellerState.editId=0;renderSeller();
   setTimeout(()=>{const p=$("#productFormPanel");if(p)p.scrollIntoView({behavior:"smooth"});},40);}
  else if(act==="edit-product"){sellerState.tab="produk";sellerState.editId=+arg;renderSeller();
