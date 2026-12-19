@@ -640,6 +640,23 @@ body.seller-mode{padding-bottom:0}
 .stock-pill{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--card);border-radius:99px;padding:4px 9px}
 .stock-pill.low{background:#FDE8C8;color:#8A5A00;font-weight:700}
 .stock-pill.out{background:#F6D5D5;color:#991B1B;font-weight:700}
+/* sorotan produk yang dibuka dari notifikasi / daftar stok menipis:
+   garis merah tebal + latar hangat yang tetap tinggal setelah denyutnya
+   selesai, jadi produknya tidak bisa tertukar dengan baris lain */
+.row-card[data-product-id],#productFormPanel,#stockMatrix{scroll-margin-top:96px}
+.row-card.is-highlight,#productFormPanel.is-highlight{border:2.5px solid var(--sale);background:#FFF3E2;box-shadow:0 0 0 4px rgba(176,58,46,.16),0 14px 30px rgba(176,58,46,.14);animation:stockPulse 1s ease-in-out 3}
+@keyframes stockPulse{0%,100%{box-shadow:0 0 0 4px rgba(176,58,46,.16),0 14px 30px rgba(176,58,46,.14)}50%{box-shadow:0 0 0 10px rgba(176,58,46,.34),0 14px 30px rgba(176,58,46,.2)}}
+@media (prefers-reduced-motion:reduce){.row-card.is-highlight,#productFormPanel.is-highlight{animation:none}}
+.stock-alert{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:11px;background:var(--sale);color:#fff;border-radius:11px;padding:10px 13px;font-size:13.5px;font-weight:700;line-height:1.5}
+.stock-alert button{background:#fff;color:#8E2B20;border-radius:99px;padding:7px 14px;font-weight:800;font-size:13px;min-height:36px;flex:0 0 auto}
+.stock-pill.is-highlight{outline:2.5px solid var(--sale);outline-offset:1px;background:#F6D5D5;color:#7F1D1D;font-weight:800}
+.matrix th.is-highlight{background:#F6D5D5;color:#7F1D1D;border-radius:8px 8px 0 0}
+.matrix td.is-highlight{background:#FFE7C9}
+.matrix td.is-highlight input{border:2.5px solid var(--sale);background:#fff;color:#7F1D1D;font-weight:800;box-shadow:0 0 0 3px rgba(176,58,46,.18)}
+/* form ubah tampil tepat di bawah baris produknya, bukan di dasar katalog */
+.panel>.panel{margin:2px 0 16px;background:var(--bg)}
+.notif-item.is-clickable,.row-card.is-clickable{cursor:pointer}
+.notif-item.is-clickable:hover h3,.row-card.is-clickable:hover h3{text-decoration:underline;text-underline-offset:3px}
 .matrix{overflow-x:auto}
 .matrix table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:430px}
 .matrix th,.matrix td{padding:9px;border-bottom:1px solid var(--line);text-align:center}
@@ -695,6 +712,12 @@ body.seller-mode{padding-bottom:0}
  .chart .bar-val{font-size:9.5px}
 }
 @media (max-width:560px){
+ .panel>.panel{padding:16px 12px}
+ .matrix{overflow:visible}
+ .matrix table{min-width:0}
+ .matrix th,.matrix td{padding:7px 3px}
+ .matrix td:first-child{font-size:12.5px;line-height:1.35}
+ .matrix input{width:100%;min-width:44px;padding:8px 2px}
  .kpi-grid{grid-template-columns:1fr}
  .looks{gap:12px}
  .look-info{padding:13px 13px 15px}
@@ -3151,7 +3174,7 @@ function openChat(){
 <script>
 "use strict";
 /* ---------- Seller Centre ---------- */
-let sellerState={tab:"ringkasan",orderTab:"perlu_dikirim",editId:null,productQ:"",forgot:false,highlightOrder:null};
+let sellerState={tab:"ringkasan",orderTab:"perlu_dikirim",editId:null,productQ:"",forgot:false,highlightOrder:null,highlightProduct:null};
 function openSeller(){
  closeAll();
  if(DB.buyerEmail&&!DB.seller){toast("Kamu sedang masuk sebagai pembeli. Keluar dulu untuk membuka Seller Centre.");return;}
@@ -3174,11 +3197,26 @@ function sellerNotifications(){
    if(n<=3){
     const perColor=p.colors.map((c,ci)=>c.n+" "+stockFor(p,ci,s)).join(", ");
     list.push({id:"stock-"+p.id+"-"+s,icon:"◐",title:n===0?"Stok habis":"Stok menipis",
-     text:p.name+" ukuran "+s+" tersisa "+n+" pcs gabungan warna ("+perColor+").",tab:"produk",productId:p.id});
+     text:p.name+" ukuran "+s+" tersisa "+n+" pcs gabungan warna ("+perColor+").",tab:"produk",productId:p.id,size:s,stockCount:n});
    }
   });
  });
  return list;
+}
+/* ukuran ikut dibawa, supaya yang disorot bukan cuma produknya tapi juga
+   pill ukuran dan sel warna x ukuran yang stoknya menipis */
+function sellerNotifArg(n){
+ return n.orderCode?"order|"+n.orderCode+"|"+n.id:"product|"+n.productId+"|"+n.id+"|"+n.size;
+}
+function highlightFor(p){
+ const h=sellerState.highlightProduct;
+ return h&&p&&h.id===p.id?h:null;
+}
+function stockAlertText(p,h){
+ const n=p.stock[h.size]||0;
+ const perColor=p.colors.map((c,ci)=>c.n+" "+stockFor(p,ci,h.size)).join(", ");
+ const label=n===0?"Stok habis":n<=3?"Stok menipis":"Produk yang dibuka";
+ return label+" · ukuran "+h.size+" tersisa "+n+" pcs ("+perColor+")";
 }
 function renderSeller(){
  const shell=$("#sellerShell");
@@ -3278,7 +3316,9 @@ function sellerDashboard(){
  const paid=paidOrders();
  const revenue=paid.reduce((s,o)=>s+o.total,0);
  const needShip=DB.orders.filter(o=>o.status==="perlu_dikirim").length;
- const lowStock=sellerNotifications().filter(n=>n.id.startsWith("stock-")).length;
+ const lowNotifs=sellerNotifications().filter(n=>n.productId)
+  .sort((a,b)=>a.stockCount-b.stockCount);
+ const lowStock=lowNotifs.length;
  const days=[];
  for(let i=6;i>=0;i--){
   const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
@@ -3295,6 +3335,16 @@ function sellerDashboard(){
    <div class="kpi"><div class="k-label">Produk aktif</div><div class="k-value">${PRODUCTS.length}</div><div class="k-note">${PRODUCTS.reduce((s,p)=>s+totalStock(p),0)} pcs total stok semua ukuran</div></div>
    <div class="kpi"><div class="k-label">Stok menipis</div><div class="k-value">${lowStock}</div><div class="k-note">Ukuran dengan stok gabungan warna ≤ 3 pcs</div></div>
   </div>
+  ${lowNotifs.length?`<div class="panel"><h2>Stok perlu perhatian (${lowNotifs.length})</h2>
+   <p class="p-sub">Ukuran dengan stok gabungan warna ≤ 3 pcs, yang paling habis lebih dulu. Klik barangnya untuk membuka produk itu dalam keadaan disorot.</p>
+   ${lowNotifs.slice(0,5).map(n=>{const p=byId(n.productId);if(!p)return "";
+     return `<div class="row-card is-clickable" data-kact="notif-open" data-arg="${esc(sellerNotifArg(n))}" data-low-stock="${p.id}|${esc(n.size)}">
+      <div class="cart-thumb">${art(p,p.colors[0],false)}</div>
+      <div><h3>${esc(p.name)}</h3>
+       <div class="meta">${n.stockCount===0?"Stok habis":"Stok menipis"} · ukuran ${esc(n.size)} tersisa ${n.stockCount} pcs (${esc(p.colors.map((c,ci)=>c.n+" "+stockFor(p,ci,n.size)).join(", "))})</div></div>
+      <div class="row-actions"><button class="mini-btn" data-kact="notif-open" data-arg="${esc(sellerNotifArg(n))}">Buka</button></div></div>`;}).join("")}
+   ${lowNotifs.length>5?`<button class="btn btn-dark btn-sm" data-kact="seller-tab" data-arg="notifikasi">Lihat Semua ${lowNotifs.length} di Notifikasi</button>`:""}
+  </div>`:""}
   <div class="panel"><h2>Penjualan 7 hari terakhir</h2><p class="p-sub">Berdasarkan tanggal pembayaran diterima.</p>
    <div class="chart">${days.map(d=>`<div class="bar-col">
      <div class="bar-wrap"><div class="bar ${d.today?"today":""}" style="height:${Math.max(3,Math.round(d.total/max*100))}%" title="${rp(d.total)}"></div></div>
@@ -3329,21 +3379,22 @@ function sellerProducts(){
      <button class="btn btn-dark btn-sm" data-kact="new-product">+ Tambah Produk</button>
     </div>
    </div>
-   ${list.map(p=>`<div class="row-card">
+   ${list.map(p=>{const h=highlightFor(p);return `<div class="row-card ${h?"is-highlight":""}" data-product-id="${p.id}"${h?` data-highlight-size="${esc(h.size)}"`:""}>
      <div class="cart-thumb">${art(p,p.colors[0],false)}</div>
      <div><h3>${esc(p.name)}</h3>
       <div class="meta">${esc(p.cat)} · ${esc(p.col)} · ${rp(p.price)}${p.was?` · <s>${rp(p.was)}</s>`:""} · ${p.sold.toLocaleString("id-ID")} terjual</div>
-      <div class="stock-pills">${sizesOf(p).map(s=>`<span class="stock-pill ${p.stock[s]===0?"out":p.stock[s]<=3?"low":""}">${s}: ${p.stock[s]}</span>`).join("")}
+      <div class="stock-pills">${sizesOf(p).map(s=>`<span class="stock-pill ${p.stock[s]===0?"out":p.stock[s]<=3?"low":""} ${h&&h.size===s?"is-highlight":""}">${s}: ${p.stock[s]}</span>`).join("")}
       ${p.colors.map(c=>`<span class="stock-pill"><i class="color-dot" style="background:${c.h}"></i>${esc(c.n)}</span>`).join("")}</div>
+      ${h?`<div class="stock-alert"><span>${esc(stockAlertText(p,h))}</span>${sellerState.editId===p.id?`<button type="button" data-kact="jump-stock-matrix">Ke matriks stok ↓</button>`:""}</div>`:""}
      </div>
      <div class="row-actions">
       <button class="mini-btn" data-kact="edit-product" data-arg="${p.id}">Ubah</button>
       <button class="mini-btn" data-kact="view-product" data-arg="${p.id}">Lihat</button>
       <button class="mini-btn" data-kact="delete-product" data-arg="${p.id}" style="color:var(--sale);border-color:var(--sale)">Hapus</button>
      </div>
-    </div>`).join("")||`<div class="empty-state"><h3>Produk tidak ditemukan</h3><p>Coba kata kunci lain.</p></div>`}
+    </div>${sellerState.editId===p.id?productFormHTML(editing):""}`;}).join("")||`<div class="empty-state"><h3>Produk tidak ditemukan</h3><p>Coba kata kunci lain.</p></div>`}
   </div>
-  ${sellerState.editId!==null?productFormHTML(editing):""}`;
+  ${sellerState.editId!==null&&!(editing&&list.some(p=>p.id===editing.id))?productFormHTML(editing):""}`;
  const qInput=$("#sellerProductQ");
  qInput.oninput=()=>{sellerState.productQ=qInput.value;const pos=qInput.selectionStart;sellerProducts();
   const n=$("#sellerProductQ");n.focus();n.setSelectionRange(pos,pos);};
@@ -3355,9 +3406,11 @@ function productFormHTML(p){
   desc:"",material:"",colors:[{n:"Hitam",h:"#23231F",a:"#5A6148"}],stock:{S:5,M:10,L:8,XL:4},oneSize:false,isNew:true,top:false};
  const colors=[0,1,2].map(i=>d.colors[i]||{n:"",h:"#5A6148",a:"#3E4433"});
  const sizes=d.oneSize?["All Size"]:SIZES;
- return `<div class="panel" id="productFormPanel">
+ const h=highlightFor(p);
+ return `<div class="panel ${h?"is-highlight":""}" id="productFormPanel">
   <h2>${isNew?"Tambah produk baru":"Ubah produk"}</h2>
   <p class="p-sub">Isi stok pada matriks warna × ukuran. Total stok per ukuran di toko adalah gabungan semua warna.</p>
+  ${h?`<div class="stock-alert" style="margin:0 0 18px"><span>${esc(stockAlertText(p,h))}. Kolom ukuran ${esc(h.size)} di matriks stok disorot merah.</span><button type="button" data-kact="jump-stock-matrix">Ke matriks stok ↓</button></div>`:""}
   <form class="form-grid" id="productForm" novalidate>
    <div class="grid-2">
     <label>Nama produk<input name="name" value="${esc(d.name)}" placeholder="Kaos Panel Arus — Vanilla"></label>
@@ -3383,12 +3436,12 @@ function productFormHTML(p){
       <label style="display:flex;gap:9px;align-items:center">Warna aksen <input name="colorAccent${i}" type="color" value="${c.a}" style="width:52px;height:42px;padding:3px"></label>
      </div>`).join("")}</div>
    </div>
-   <div>
-    <p style="font-weight:800;margin-bottom:11px">Matriks stok warna × ukuran</p>
+   <div id="stockMatrix">
+    <p style="font-weight:800;margin-bottom:11px">Matriks stok warna × ukuran${h?` <span style="color:var(--sale)">· kolom ${esc(h.size)} yang menipis</span>`:""}</p>
     <div class="matrix"><table>
-     <tr><th>Warna</th>${sizes.map(s=>`<th>${s}</th>`).join("")}</tr>
+     <tr><th>Warna</th>${sizes.map(s=>`<th class="${h&&h.size===s?"is-highlight":""}">${s}</th>`).join("")}</tr>
      ${colors.map((c,i)=>`<tr><td>${esc(c.n||"Warna "+(i+1))}</td>
-       ${sizes.map(s=>`<td><input type="number" min="0" name="stock_${i}_${s}" value="${p&&c.n?stockFor(p,i,s):(i===0?(d.stock[s]||0):0)}" aria-label="Stok warna ${i+1} ukuran ${s}"></td>`).join("")}
+       ${sizes.map(s=>`<td class="${h&&h.size===s&&c.n?"is-highlight":""}"${h&&h.size===s&&c.n?` data-low-cell="${esc(c.n)}|${esc(s)}"`:""}><input type="number" min="0" name="stock_${i}_${s}" value="${p&&c.n?stockFor(p,i,s):(i===0?(d.stock[s]||0):0)}" aria-label="Stok warna ${i+1} ukuran ${s}"></td>`).join("")}
       </tr>`).join("")}
     </table></div>
     <p class="small muted" style="margin-top:8px">Baris warna yang namanya kosong akan diabaikan. Mengubah All Size menjadi S–XL atau sebaliknya akan mengatur ulang matriks.</p>
@@ -3445,7 +3498,7 @@ function bindProductForm(editing){
    PRODUCTS.unshift(p);syncStock(p);
    toast("Produk "+name+" ditambahkan ke katalog.");
   }
-  sellerState.editId=null;saveDB();refreshCards();renderSeller();
+  sellerState.editId=null;sellerState.highlightProduct=null;saveDB();refreshCards();renderSeller();
  };
 }
 function sellerOrders(){
@@ -3621,10 +3674,10 @@ function sellerNotifs(){
    <div><h2 style="margin:0">Perlu perhatian (${list.length})</h2><p class="p-sub" style="margin:4px 0 0">Stok menipis dihitung per ukuran, gabungan semua warna, lengkap dengan rincian per warnanya.</p></div>
    <button class="btn btn-outline btn-sm" data-kact="notif-read-all">Tandai Semua Dibaca</button>
   </div>
-  ${list.length?list.map(n=>`<div class="notif-item ${DB.notifRead.includes(n.id)?"":"unread"}">
+  ${list.length?list.map(n=>`<div class="notif-item is-clickable ${DB.notifRead.includes(n.id)?"":"unread"}" data-kact="notif-open" data-arg="${esc(sellerNotifArg(n))}">
     <div class="n-icon">${n.icon}</div>
     <div style="flex:1"><h3 style="font-size:15px;font-weight:800">${esc(n.title)}</h3><p>${esc(n.text)}</p></div>
-    <button class="mini-btn" data-kact="notif-open" data-arg="${n.orderCode?"order|"+esc(n.orderCode):"product|"+n.productId}|${esc(n.id)}">Buka</button>
+    <button class="mini-btn" data-kact="notif-open" data-arg="${esc(sellerNotifArg(n))}">Buka</button>
    </div>`).join("")
   :`<div class="empty-state"><h3>Semua aman</h3><p>Tidak ada stok menipis atau pesanan yang menunggu tindakan.</p></div>`}
  </div>`;
@@ -3922,29 +3975,44 @@ document.addEventListener("click",e=>{
   DB.seller=false;syncUser();saveDB();updateSessionUI();closeAll();goHome();
   toast("Kamu sudah keluar dari Seller Centre.");
  }
- else if(act==="seller-tab"){sellerState.tab=arg;sellerState.highlightOrder=null;renderSeller();}
+ else if(act==="seller-tab"){sellerState.tab=arg;sellerState.highlightOrder=null;sellerState.highlightProduct=null;renderSeller();}
+ else if(act==="jump-stock-matrix"){
+  const m=$("#stockMatrix");
+  if(m)m.scrollIntoView({behavior:"smooth",block:"start"});
+ }
  else if(act==="order-tab"){sellerState.orderTab=arg;sellerState.highlightOrder=null;renderSeller();}
  else if(act==="notif-open"){
-  const [kind,key,notifId]=arg.split("|");
+  const [kind,key,notifId,notifSize]=arg.split("|");
   if(notifId&&!DB.notifRead.includes(notifId)){DB.notifRead.push(notifId);saveDB();}
   if(kind==="order"){
    expireOrders(false);
    const o=DB.orders.find(x=>x.code===key);
    if(!o){toast("Pesanan "+key+" tidak ditemukan.");renderSeller();return;}
    /* tab follows the order's current status, never the tab left open last time */
-   sellerState.tab="pesanan";sellerState.orderTab=o.status;sellerState.highlightOrder=o.code;
+   sellerState.tab="pesanan";sellerState.orderTab=o.status;sellerState.highlightOrder=o.code;sellerState.highlightProduct=null;
    renderSeller();
    setTimeout(()=>{const card=document.querySelector('[data-order-code="'+o.code+'"]');
     if(card)card.scrollIntoView({behavior:"smooth",block:"start"});},40);
   }else if(kind==="product"&&byId(+key)){
-   sellerState.tab="produk";sellerState.productQ="";sellerState.editId=+key;sellerState.highlightOrder=null;
+   const p=byId(+key);
+   /* ukuran dari notifikasi; kalau sudah tidak ada, pakai ukuran
+      pertama yang masih menipis supaya sorotannya tetap tepat */
+   const size=sizesOf(p).includes(notifSize)?notifSize
+    :(sizesOf(p).find(s=>(p.stock[s]||0)<=3)||sizesOf(p)[0]);
+   sellerState.tab="produk";sellerState.productQ="";sellerState.editId=p.id;
+   sellerState.highlightOrder=null;sellerState.highlightProduct={id:p.id,size};
    renderSeller();
-   setTimeout(()=>{const f=$("#productFormPanel");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});},40);
+   /* mendarat di baris produknya yang disorot; form ubah ada tepat
+      di bawahnya dengan kolom ukuran itu disorot di matriks */
+   setTimeout(()=>{const card=document.querySelector('[data-product-id="'+p.id+'"]');
+    if(card)card.scrollIntoView({behavior:"smooth",block:"start"});},40);
   }else{renderSeller();}
  }
- else if(act==="new-product"){sellerState.editId=0;renderSeller();
+ else if(act==="new-product"){sellerState.editId=0;sellerState.highlightProduct=null;renderSeller();
   setTimeout(()=>{const p=$("#productFormPanel");if(p)p.scrollIntoView({behavior:"smooth"});},40);}
- else if(act==="edit-product"){sellerState.tab="produk";sellerState.editId=+arg;renderSeller();
+ else if(act==="edit-product"){sellerState.tab="produk";sellerState.editId=+arg;
+  if(!sellerState.highlightProduct||sellerState.highlightProduct.id!==+arg)sellerState.highlightProduct=null;
+  renderSeller();
   setTimeout(()=>{const p=$("#productFormPanel");if(p)p.scrollIntoView({behavior:"smooth"});},40);}
  else if(act==="cancel-product"){sellerState.editId=null;renderSeller();}
  else if(act==="view-product"){hideSeller();$("#homeView").style.display="";openDetail(+arg);}
@@ -3955,6 +4023,7 @@ document.addEventListener("click",e=>{
   cart=cart.filter(i=>i.id!==+arg);wishlist.delete(+arg);
   DB.recent=DB.recent.filter(id=>id!==+arg);
   if(sellerState.editId===+arg)sellerState.editId=null;
+  if(sellerState.highlightProduct&&sellerState.highlightProduct.id===+arg)sellerState.highlightProduct=null;
   saveDB();updateBadges();renderCart();refreshCards();renderSeller();
   toast("Produk "+(p?p.name:"")+" dihapus dari katalog.");
  }
