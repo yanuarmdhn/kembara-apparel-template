@@ -49,3 +49,9 @@ Akun demo (tombol **Isi akun demo** di halaman login):
 ## Catatan
 
 Template statis satu file tanpa build step. Data tersimpan di browser; login, pembayaran, dan label adalah simulasi sisi klien. Pemakaian sungguhan memerlukan backend untuk autentikasi, payment gateway, tarif kurir, dan moderasi ulasan.
+
+## Quality assurance
+
+Manual cross-device QA (mobile phone and desktop) is documented in
+[TESTING.md](TESTING.md) — test cases, environments, and checklist — with
+real defects found and verified fixed in [BUGS.md](BUGS.md).
