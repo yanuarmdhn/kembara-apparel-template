@@ -246,7 +246,7 @@ section.block{padding-top:clamp(48px,6vw,84px);padding-bottom:8px}
 .look-foot b{font-size:15px;white-space:nowrap}
 .look-btn{width:76px;height:76px;flex:0 0 76px;border:1.5px solid var(--ink);border-radius:50%;padding:10px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:12.5px;line-height:1.18;transition:background .2s,color .2s;background:transparent}
 .look-btn:hover{background:var(--ink);color:#F4F1EA}
-.mini-btn{border:1.5px solid var(--ink);border-radius:99px;padding:8px 16px;font-weight:700;font-size:13px;min-height:38px;transition:all .2s;background:transparent}
+.mini-btn{border:1.5px solid var(--ink);border-radius:99px;padding:8px 16px;font-weight:700;font-size:13px;min-height:38px;transition:all .2s;background:transparent;white-space:nowrap;flex:0 0 auto}
 .mini-btn:hover{background:var(--ink);color:#F4F1EA}
 
 /* values + newsletter */
@@ -526,11 +526,11 @@ body.seller-mode{padding-bottom:0}
 .wide-modal h2{font-size:clamp(24px,3vw,34px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.05;margin-bottom:8px}
 .wide-modal .sub{color:var(--muted);line-height:1.65;margin-bottom:22px;font-size:14.5px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.tabs button{border:1.5px solid var(--line);border-radius:99px;padding:9px 17px;font-weight:700;font-size:13.5px;background:var(--bg);min-height:40px}
+.tabs button{border:1.5px solid var(--line);border-radius:99px;padding:9px 17px;font-weight:700;font-size:13.5px;background:var(--bg);min-height:40px;white-space:nowrap;flex:0 0 auto}
 .tabs button.on{background:var(--ink);color:#F4F1EA;border-color:var(--ink)}
 .tabs .tab-count{background:var(--olive);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;margin-left:5px}
 .tabs button.on .tab-count{background:#F4F1EA;color:var(--ink)}
-.status-pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:99px;background:var(--card);color:var(--ink)}
+.status-pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:99px;background:var(--card);color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .status-pill.menunggu{background:#FDE8C8;color:#8A5A00}
 .status-pill.perlu_dikirim{background:#DCEBFF;color:#1D4ED8}
 .status-pill.dikirim{background:#E4DEF7;color:#5B21B6}
@@ -542,7 +542,7 @@ body.seller-mode{padding-bottom:0}
 .order-head .o-code{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px}
 .order-head .o-date{color:var(--muted);font-size:12.5px}
 .order-items{display:grid;gap:10px;margin:12px 0}
-.order-item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
+.order-item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
 .order-item .cart-thumb{aspect-ratio:1;border-radius:9px}
 .order-item h4{font-size:14px;font-weight:700;line-height:1.35}
 .order-item .meta{font-size:12.5px;color:var(--muted)}
@@ -641,27 +641,57 @@ body.seller-mode{padding-bottom:0}
 .seller-main>h1{font-size:clamp(28px,3.6vw,42px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.02}
 .seller-main>.sub{color:var(--muted);margin:9px 0 24px;line-height:1.6}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi-grid.kpi-3{grid-template-columns:repeat(3,1fr)}
 .kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:19px}
 .kpi .k-label{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .kpi .k-value{font-size:clamp(21px,2.4vw,29px);font-weight:900;margin:8px 0 4px;line-height:1.1}
 .kpi .k-note{font-size:12.5px;color:var(--muted);line-height:1.5}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.6vw,26px);margin-bottom:18px}
-.panel h2{font-size:19px;font-weight:800;margin-bottom:6px}
+.panel h2{font-size:19px;font-weight:800;margin-bottom:6px;line-height:1.3;overflow-wrap:break-word}
 .panel .p-sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px}
 .chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:16px}
 .chart .bar-col{flex:1;display:grid;grid-template-rows:1fr auto auto;gap:7px;height:100%;text-align:center;min-width:0}
 .chart .bar-wrap{display:flex;align-items:flex-end;height:100%}
+.chart .bar,.chart .bar-val,.chart .bar-day{display:block}
 .chart .bar{width:100%;background:var(--olive);border-radius:8px 8px 3px 3px;min-height:4px;position:relative}
 .chart .bar.today{background:var(--clay)}
 .chart .bar-val{font-size:11px;font-weight:700;white-space:nowrap}
 .chart .bar-day{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);text-transform:uppercase}
-.row-card{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+/* chart penjualan per periode: tab 7/14/30 hari + pilih bulan,
+   ringkasan periode, dan tooltip nilai persis saat hover / tap */
+.sales-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 18px;flex-wrap:wrap}
+.sales-head .p-sub{margin-bottom:14px}
+.sales-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs.sales-tabs{margin:0}
+#salesMonthSelect{border:1.5px solid var(--line);border-radius:99px;background-color:var(--bg);padding:8px 46px 8px 16px;font-weight:700;font-size:13.5px;min-height:40px}
+.sales-summary{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.sales-summary>div{padding:14px 16px;min-width:0}
+.sales-summary>div+div{border-left:1px solid var(--line)}
+.sales-summary .s-label{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+.sales-summary .s-value{font-size:clamp(16px,1.7vw,20px);font-weight:900;margin:6px 0 3px;line-height:1.2;white-space:nowrap}
+.sales-summary .s-note{font-size:12px;color:var(--muted);line-height:1.5}
+.sales-summary .delta-up{color:#2F6B3A}
+.sales-summary .delta-down{color:var(--sale)}
+.chart-wrap{position:relative}
+.chart button.bar-col{padding:0;background:none}
+.chart .bar-col:hover .bar{filter:brightness(1.14)}
+.chart .bar-col.is-active .bar{box-shadow:0 0 0 2px var(--paper),0 0 0 4.5px var(--ink)}
+.chart.dense{gap:6px}
+.chart.dense .bar-val{font-size:10px}
+.chart.weekly .bar-day{line-height:1.45}
+.chart-tip{position:absolute;z-index:6;background:var(--ink);color:#F4F1EA;border-radius:11px;padding:9px 13px;font-size:12.5px;line-height:1.5;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;max-width:240px;box-shadow:0 14px 30px rgba(23,23,19,.28)}
+.chart-tip.on{opacity:1;transform:none}
+.chart-tip b{display:block;font-size:14px;white-space:nowrap}
+.chart-tip span{color:#CFC9B4}
+@media (prefers-reduced-motion:reduce){.chart-tip{transition:none}}
+.row-card{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+.row-card .row-amount{text-align:right;white-space:nowrap}
 .row-card .cart-thumb{aspect-ratio:1;border-radius:9px}
 .row-card h3{font-size:15px;font-weight:800;line-height:1.35}
 .row-card .meta{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:3px}
 .row-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .stock-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.stock-pill{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--card);border-radius:99px;padding:4px 9px}
+.stock-pill{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--card);border-radius:99px;padding:4px 9px;white-space:nowrap;flex:0 0 auto}
 .stock-pill.low{background:#FDE8C8;color:#8A5A00;font-weight:700}
 .stock-pill.out{background:#F6D5D5;color:#991B1B;font-weight:700}
 /* sorotan produk yang dibuka dari notifikasi / daftar stok menipis:
@@ -689,6 +719,7 @@ body.seller-mode{padding-bottom:0}
 .matrix input{width:72px;padding:9px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);text-align:center;min-height:42px}
 .color-dot{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1px var(--line)}
 .notif-item{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.notif-item>div{min-width:0}
 .notif-item:last-child{border-bottom:0}
 .notif-item .n-icon{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-weight:900;flex:0 0 auto}
 .notif-item p{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:3px}
@@ -716,7 +747,7 @@ body.seller-mode{padding-bottom:0}
 .small{font-size:13px}
 .mt{margin-top:16px}
 @media (max-width:1020px){
- .kpi-grid{grid-template-columns:repeat(2,1fr)}
+ .kpi-grid,.kpi-grid.kpi-3{grid-template-columns:repeat(2,1fr)}
  .seller-layout{grid-template-columns:1fr}
  .seller-side{position:static}
  .seller-side nav{display:flex;flex-wrap:wrap}
@@ -728,12 +759,29 @@ body.seller-mode{padding-bottom:0}
  .chat-fab{bottom:calc(78px + var(--safe-b));right:14px;padding:13px 18px}
  .chat-panel{bottom:calc(140px + var(--safe-b));right:12px}
  .grid-2,.grid-3,.pay-methods{grid-template-columns:1fr}
- .row-card{grid-template-columns:48px 1fr}
- .row-card .row-actions{grid-column:1/-1;justify-content:flex-start}
+ .row-card{grid-template-columns:48px minmax(0,1fr)}
+ /* anak ketiga row-card (tombol Kelola/Ubah, pill status Pesanan
+    terbaru, nominal Transaksi) selalu turun ke baris sendiri
+    selebar kartu; tanpa ini ia jatuh ke kolom thumbnail 48px
+    dan teksnya patah vertikal */
+ .row-card>*:nth-child(n+3){grid-column:1/-1}
+ .row-card .row-actions{justify-content:flex-start}
+ .row-card>.status-pill{justify-self:start}
+ .row-card .row-amount{display:flex;align-items:baseline;gap:10px;text-align:left}
+ .row-card .row-amount .meta{margin-top:0}
  .order-item{grid-template-columns:46px 1fr}
  .order-item .o-price{grid-column:2}
  .chart{gap:6px}
  .chart .bar-val{font-size:9.5px}
+ /* 14 batang di HP: angka di batang disembunyikan, nilai persisnya
+    muncul saat batang di-tap; label tinggal tanggalnya */
+ .chart.dense{gap:4px}
+ .chart.dense .bar-val{display:none}
+ .chart.dense .bar-day .dow{display:none}
+ .chart.dense .bar-day{font-size:10px}
+ .sales-summary{grid-template-columns:1fr 1fr}
+ .sales-summary>div:nth-child(3){border-left:0}
+ .sales-summary>div:nth-child(n+3){border-top:1px solid var(--line)}
 }
 @media (max-width:560px){
  .panel>.panel{padding:16px 12px}
@@ -742,7 +790,7 @@ body.seller-mode{padding-bottom:0}
  .matrix th,.matrix td{padding:7px 3px}
  .matrix td:first-child{font-size:12.5px;line-height:1.35}
  .matrix input{width:100%;min-width:44px;padding:8px 2px}
- .kpi-grid{grid-template-columns:1fr}
+ .kpi-grid,.kpi-grid.kpi-3{grid-template-columns:1fr}
  .looks{gap:12px}
  .look-info{padding:13px 13px 15px}
  .look-info h3{font-size:15px}
@@ -2029,6 +2077,93 @@ function seedDB(){
   seller:false,sellerPassword:SELLER_DEMO.password,settings:defaultSettings(),
   recent:[],chat:[],notifRead:[],seq:1060};
 }
+/* Riwayat penjualan toko sebelum minggu ini, sebagai pesanan selesai
+   sungguhan (bukan angka chart terpisah), supaya chart per periode,
+   KPI pendapatan, tab Pesanan Selesai, Transaksi, dan CSV semuanya
+   menghitung data yang sama. Deterministik: benih acaknya tanggal,
+   jadi riwayat tanggal yang sama selalu sama di perangkat mana pun.
+   Berhenti 7 hari lalu; minggu terakhir murni pesanan yang ada di
+   toko, dan pesanan baru yang dibayar otomatis ikut terhitung. */
+function ensureSalesHistory(){
+ if(DB.salesHistorySeeded||!PRODUCTS.length)return;
+ DB.salesHistorySeeded=true;
+ const today=new Date();today.setHours(0,0,0,0);
+ const end=new Date(today);end.setDate(end.getDate()-7);
+ const start=new Date(today.getFullYear(),today.getMonth()-3,1);
+ if(end<start)return;
+ const names=["Andini Pratiwi","Bagas Wicaksono","Citra Laksmi","Dimas Aryo","Eka Nuraini","Farhan Rizky","Gita Savitri","Hendra Gunawan","Intan Permata","Joko Susilo","Kirana Ayu","Lukman Hakim","Mega Utami","Naufal Rizki","Oktavia Rani","Putra Mahesa","Rani Anggraini","Satya Nugraha","Tania Kuswardani","Umar Faruq","Vina Melati","Wahyu Saputra","Yasmin Zahra","Zaki Ramadhan"];
+ const places=[
+  {jalan:"Jl. Cikini Raya No. 17",provinsi:"DKI Jakarta",kota:"Jakarta Pusat",kecamatan:"Menteng",kelurahan:"Cikini",kodePos:"10330",catatan:"",ongkir:10000},
+  {jalan:"Jl. Bintaro Utama Blok D4 No. 6",provinsi:"Banten",kota:"Tangerang Selatan",kecamatan:"Pondok Aren",kelurahan:"Pondok Karya",kodePos:"15225",catatan:"",ongkir:10000},
+  {jalan:"Jl. Margonda Raya No. 208",provinsi:"Jawa Barat",kota:"Depok",kecamatan:"Pancoran Mas",kelurahan:"Depok",kodePos:"16431",catatan:"",ongkir:10000},
+  {jalan:"Jl. Dago No. 92",provinsi:"Jawa Barat",kota:"Bandung",kecamatan:"Coblong",kelurahan:"Dago",kodePos:"40135",catatan:"",ongkir:18000},
+  {jalan:"Jl. Pemuda No. 44",provinsi:"Jawa Tengah",kota:"Semarang",kecamatan:"Semarang Tengah",kelurahan:"Sekayu",kodePos:"50132",catatan:"",ongkir:18000},
+  {jalan:"Jl. Malioboro No. 71",provinsi:"DI Yogyakarta",kota:"Yogyakarta",kecamatan:"Gedongtengen",kelurahan:"Sosromenduran",kodePos:"55271",catatan:"",ongkir:18000},
+  {jalan:"Jl. Tunjungan No. 35",provinsi:"Jawa Timur",kota:"Surabaya",kecamatan:"Genteng",kelurahan:"Embong Kaliasin",kodePos:"60271",catatan:"",ongkir:20000},
+  {jalan:"Jl. Sudirman No. 120",provinsi:"Sumatera Utara",kota:"Medan",kecamatan:"Medan Kota",kelurahan:"Pusat Pasar",kodePos:"20212",catatan:"",ongkir:34000}];
+ const couriers=["JNE","J&T Express","SiCepat","AnterAja"];
+ const payments=["QRIS","QRIS","Virtual Account BCA","Virtual Account Mandiri","E-Wallet","Virtual Account BRI","Kartu Kredit/Debit"];
+ /* produk terlaris lebih sering muncul di riwayat */
+ const pool=PRODUCTS.flatMap(p=>p.top?[p,p]:[p]);
+ const existing=new Set(DB.orders.map(o=>o.code));
+ const history=[];
+ let seq=712;
+ for(let date=new Date(start);date<=end;date.setDate(date.getDate()+1)){
+  let seed=(date.getFullYear()*10000+(date.getMonth()+1)*100+date.getDate())*2654435761>>>0;
+  const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+  const dom=date.getDate(),mon=date.getMonth()+1,dow=date.getDay();
+  const monthsIn=(date.getFullYear()-start.getFullYear())*12+date.getMonth()-start.getMonth();
+  /* ritme toko kecil: umumnya 1 pesanan terbayar sehari, sering 2
+     di akhir pekan dan tanggal gajian, melonjak di tanggal kembar
+     (9.9, 10.10, 11.11, 12.12), dan perlahan naik tiap bulan.
+     Sengaja sekelas pesanan minggu ini, supaya tidak ada jurang
+     antara riwayat dan pesanan yang sudah ada di toko. */
+  let extra=.16+monthsIn*.05;
+  if(dow===0||dow===6)extra+=.22;else if(dow===5)extra+=.1;
+  if(dom>=25||dom<=2)extra+=.18;
+  if(dom===mon)extra+=1.5;else if(Math.abs(dom-mon)===1)extra+=.3;
+  if(mon===12&&dom>=15)extra+=.25;
+  let count=1+Math.floor(extra+rnd()*.9);
+  if(extra<.5&&rnd()<.07)count=0;
+  for(let k=0;k<count;k++){
+   const created=new Date(date).setHours(9+Math.floor(rnd()*11),Math.floor(rnd()*60),0,0);
+   const paidAt=created+(10+Math.floor(rnd()*80))*60000;
+   const makeItem=p=>{const sizes=sizesOf(p);
+    return{id:p.id,name:p.name,color:p.colors[Math.floor(rnd()*p.colors.length)].n,
+     size:sizes[Math.floor(rnd()*sizes.length)],qty:rnd()<.1?2:1,price:p.price};};
+   const first=pool[Math.floor(rnd()*pool.length)];
+   const items=[makeItem(first)];
+   if(rnd()<.15){
+    const second=pool[Math.floor(rnd()*pool.length)];
+    if(second.id!==first.id)items.push(makeItem(second));
+   }
+   const name=names[Math.floor(rnd()*names.length)];
+   const place=places[Math.floor(rnd()*places.length)];
+   const {ongkir,...address}=place;
+   const courier=couriers[Math.floor(rnd()*couriers.length)];
+   const resi=(courier.replace(/[^A-Z]/gi,"").slice(0,3).toUpperCase()||"KMB")
+    +String(1000000000+Math.floor(rnd()*8999999999));
+   let code;
+   do{code="KMB-"+date.getFullYear()+String(seq++).padStart(4,"0");}while(existing.has(code));
+   existing.add(code);
+   const shippedAt=paidAt+864e5,receivedAt=shippedAt+(1+Math.floor(rnd()*3))*864e5;
+   history.push({code,createdAt:created,deadline:created+864e5,status:"selesai",
+    buyer:{name,email:name.toLowerCase().replace(/[^a-z]+/g,".")+"@email.com",
+     phone:"08"+(11+Math.floor(rnd()*78))+String(10000000+Math.floor(rnd()*89999999))},
+    items,voucherCode:null,...orderTotals(items,null,ongkir),
+    courier:{name:courier,service:"Reguler",eta:ongkir<=10000?"1–2 hari":ongkir<=20000?"2–4 hari":"3–7 hari"},
+    address:{...address},payment:payments[Math.floor(rnd()*payments.length)],
+    paidAt,processedAt:paidAt+3*36e5,shippedAt,receivedAt,resi,
+    history:[{t:created,label:"Pesanan dibuat"},{t:paidAt,label:"Pembayaran diterima"},
+     {t:paidAt+3*36e5,label:"Pesanan diproses dan dikemas"},
+     {t:shippedAt,label:"Pesanan dikirim · Resi "+resi},
+     {t:receivedAt,label:"Pesanan diterima pembeli"}]});
+  }
+ }
+ /* di belakang pesanan yang sudah ada, terbaru lebih dulu, supaya
+    Pesanan Terbaru dan tab status tidak berubah urutannya */
+ DB.orders=DB.orders.concat(history.reverse());
+}
 function saveDB(){
  try{
   DB.products=PRODUCTS;
@@ -2057,6 +2192,7 @@ function loadDB(){
   DB.products.forEach(p=>PRODUCTS.push(p));
  }
  PRODUCTS.forEach(ensureMatrix);
+ ensureSalesHistory();
  cart=Array.isArray(DB.cart)?DB.cart.filter(i=>byId(i.id)):[];
  wishlist=new Set(Array.isArray(DB.wishlist)?DB.wishlist.filter(id=>byId(id)):[]);
  voucher=null;
@@ -3218,7 +3354,7 @@ function openChat(){
 <script>
 "use strict";
 /* ---------- Seller Centre ---------- */
-let sellerState={tab:"ringkasan",orderTab:"perlu_dikirim",editId:null,productQ:"",forgot:false,highlightOrder:null,highlightProduct:null};
+let sellerState={tab:"ringkasan",orderTab:"perlu_dikirim",editId:null,productQ:"",forgot:false,highlightOrder:null,highlightProduct:null,salesPeriod:"7",salesMonth:null,productSort:"default"};
 function openSeller(){
  closeAll();
  if(DB.buyerEmail&&!DB.seller){toast("Kamu sedang masuk sebagai pembeli. Keluar dulu untuk membuka Seller Centre.");return;}
@@ -3340,7 +3476,6 @@ function renderSeller(){
    <div class="s-store">${esc(DB.settings.name.split(" ")[0].toUpperCase())}<span>.</span></div>
    <div class="s-role">Seller Centre</div>
    <nav>${nav.map(([id,label,n])=>`<button class="${sellerState.tab===id?"on":""}" data-kact="seller-tab" data-arg="${id}">${label}${n?`<span class="n-badge">${n}</span>`:""}</button>`).join("")}
-    <button data-kact="back-store">Lihat Toko</button>
     <button data-kact="seller-logout">Keluar</button>
    </nav>
   </aside>
@@ -3356,6 +3491,174 @@ function renderSeller(){
  renderers[sellerState.tab]();
 }
 function paidOrders(){return DB.orders.filter(o=>o.paidAt&&o.status!=="batal");}
+/* ---------- chart penjualan per periode ----------
+   Satu sumber angka untuk semua periode: pesanan terbayar di DB,
+   dikelompokkan menurut tanggal pembayaran diterima. 7 dan 14 hari
+   per hari; 30 hari dan bulan pilihan per minggu supaya batang dan
+   label tanggalnya tetap terbaca di HP. */
+function salesDay(d){const x=new Date(d);x.setHours(0,0,0,0);return x;}
+function salesAddDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function salesMon(d){return d.toLocaleDateString("id-ID",{month:"short"}).replace(".","");}
+function salesRangeLabel(a,b,withYear){
+ const y=withYear?" "+b.getFullYear():"";
+ if(a.getTime()===b.getTime())return a.getDate()+" "+salesMon(a)+y;
+ if(a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear())
+  return a.getDate()+"–"+b.getDate()+" "+salesMon(b)+y;
+ if(a.getFullYear()===b.getFullYear())
+  return a.getDate()+" "+salesMon(a)+"–"+b.getDate()+" "+salesMon(b)+y;
+ return a.getDate()+" "+salesMon(a)+" "+a.getFullYear()+"–"+b.getDate()+" "+salesMon(b)+" "+b.getFullYear();
+}
+function salesDays(paid,start,end){
+ const days=[];
+ for(let d=new Date(start);d<=end;d=salesAddDays(d,1)){
+  const next=salesAddDays(d,1).getTime();
+  const inDay=paid.filter(o=>o.paidAt>=d.getTime()&&o.paidAt<next);
+  days.push({date:new Date(d),total:inDay.reduce((sum,o)=>sum+o.total,0),orders:inDay.length});
+ }
+ return days;
+}
+function salesMonthKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function salesMonthOptions(paid,today){
+ const earliest=paid.length?salesDay(Math.min(...paid.map(o=>o.paidAt))):today;
+ const opts=[];
+ for(let d=new Date(today.getFullYear(),today.getMonth(),1);
+     d>=new Date(earliest.getFullYear(),earliest.getMonth(),1);
+     d=new Date(d.getFullYear(),d.getMonth()-1,1))
+  opts.push({key:salesMonthKey(d),
+   label:d.toLocaleDateString("id-ID",{month:"long",year:"numeric"})});
+ return opts;
+}
+function salesChartData(paid){
+ const today=salesDay(new Date());
+ const period=sellerState.salesPeriod;
+ let title,start,end,prevStart,prevEnd,prevLabel,mode;
+ if(period==="month"){
+  const opts=salesMonthOptions(paid,today);
+  if(!opts.some(o=>o.key===sellerState.salesMonth))sellerState.salesMonth=salesMonthKey(today);
+  const [y,m]=sellerState.salesMonth.split("-").map(Number);
+  start=new Date(y,m-1,1);
+  const monthEnd=new Date(y,m,0);
+  end=today<monthEnd?today:monthEnd;
+  title="Penjualan "+start.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  prevStart=new Date(y,m-2,1);
+  const prevMonthEnd=new Date(y,m-1,0);
+  if(end<monthEnd){
+   /* bulan berjalan dibandingkan dengan tanggal yang sama bulan lalu,
+      bukan bulan lalu yang sudah penuh */
+   const same=salesAddDays(prevStart,Math.round((end-start)/864e5));
+   prevEnd=same<prevMonthEnd?same:prevMonthEnd;
+   prevLabel="vs "+salesRangeLabel(prevStart,prevEnd,true);
+  }else{
+   prevEnd=prevMonthEnd;
+   prevLabel="vs "+prevStart.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  }
+  mode="weekly";
+ }else{
+  const n=[7,14,30].includes(+period)?+period:7;
+  end=today;start=salesAddDays(today,-(n-1));
+  prevEnd=salesAddDays(start,-1);prevStart=salesAddDays(prevEnd,-(n-1));
+  title="Penjualan "+n+" hari terakhir";
+  prevLabel="vs "+n+" hari sebelumnya";
+  mode=n===30?"weekly":n===14?"dense":"daily";
+ }
+ const days=salesDays(paid,start,end);
+ const prevDays=salesDays(paid,prevStart,prevEnd);
+ let bars;
+ if(mode==="weekly"){
+  /* 30 hari: sisa harinya di batang pertama, jadi empat minggu
+     terakhir penuh 7 hari dan enak dibandingkan. Bulan pilihan:
+     1–7, 8–14, 15–21, dan seterusnya. */
+  const chunks=[];let i=0;
+  let size=period==="month"?7:(days.length%7||7);
+  while(i<days.length){chunks.push(days.slice(i,i+size));i+=size;size=7;}
+  bars=chunks.map(c=>({start:c[0].date,end:c[c.length-1].date,
+   total:c.reduce((sum,d)=>sum+d.total,0),orders:c.reduce((sum,d)=>sum+d.orders,0),
+   count:c.length,today:false,
+   label:salesRangeLabel(c[0].date,c[c.length-1].date,false)}));
+ }else{
+  bars=days.map(d=>({start:d.date,end:d.date,total:d.total,orders:d.orders,count:1,
+   today:d.date.getTime()===today.getTime(),
+   label:'<span class="dow">'+esc(d.date.toLocaleDateString("id-ID",{weekday:"short"}).replace(".",""))+' </span>'+d.date.getDate()}));
+ }
+ return{title,start,end,days,prevDays,prevLabel,mode,bars,
+  total:days.reduce((sum,d)=>sum+d.total,0),
+  orders:days.reduce((sum,d)=>sum+d.orders,0),
+  prevTotal:prevDays.reduce((sum,d)=>sum+d.total,0),
+  best:days.reduce((a,d)=>d.total>(a?a.total:-1)?d:a,null)};
+}
+function salesBarVal(total,mode){
+ if(!total)return "0";
+ if(mode==="daily")return total.toLocaleString("id-ID");
+ if(total>=1e6)return (total/1e6).toFixed(2).replace(".",",")+" jt";
+ return Math.round(total/1000)+" rb";
+}
+function salesChartHTML(paid){
+ const c=salesChartData(paid);
+ const today=salesDay(new Date());
+ const max=Math.max(1,...c.bars.map(b=>b.total));
+ const delta=c.prevTotal?(c.total-c.prevTotal)/c.prevTotal*100:null;
+ const tabs=[["7","7 Hari"],["14","14 Hari"],["30","30 Hari"],["month","Pilih Bulan"]];
+ return `<div class="panel" id="salesPanel">
+  <div class="sales-head">
+   <div><h2>${esc(c.title)}</h2>
+    <p class="p-sub">Berdasarkan tanggal pembayaran diterima · ${salesRangeLabel(c.start,c.end,true)} · batang ${c.mode==="weekly"?"per minggu":"per hari"}. Arahkan atau tap batang untuk nilai persisnya.</p></div>
+   <div class="sales-controls">
+    <div class="tabs sales-tabs">${tabs.map(([id,label])=>`<button class="${sellerState.salesPeriod===id?"on":""}" data-kact="sales-period" data-arg="${id}" aria-pressed="${sellerState.salesPeriod===id}">${label}</button>`).join("")}</div>
+    ${sellerState.salesPeriod==="month"?`<select id="salesMonthSelect" aria-label="Pilih bulan penjualan">${salesMonthOptions(paid,today).map(o=>`<option value="${o.key}" ${o.key===sellerState.salesMonth?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`:""}
+   </div>
+  </div>
+  <div class="sales-summary">
+   <div><div class="s-label">Total periode</div><div class="s-value">${rp(c.total)}</div>
+    <div class="s-note">${c.orders} pesanan terbayar · ${c.days.length} hari</div></div>
+   <div><div class="s-label">Rata-rata per hari</div><div class="s-value">${rp(Math.round(c.total/Math.max(1,c.days.length)))}</div>
+    <div class="s-note">Total dibagi ${c.days.length} hari periode ini</div></div>
+   <div><div class="s-label">Hari terbaik</div><div class="s-value">${c.best&&c.best.total?rp(c.best.total):"—"}</div>
+    <div class="s-note">${c.best&&c.best.total?esc(c.best.date.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+" · "+c.best.orders+" pesanan":"Belum ada pembayaran"}</div></div>
+   <div><div class="s-label">Periode sebelumnya</div>
+    <div class="s-value ${delta===null?"":delta>=0?"delta-up":"delta-down"}">${delta===null?"—":(delta>=0?"▲ Naik ":"▼ Turun ")+Math.abs(delta).toFixed(1).replace(".",",")+"%"}</div>
+    <div class="s-note">${delta===null?"Belum ada data pembanding":esc(c.prevLabel)+" ("+rp(c.prevTotal)+")"}</div></div>
+  </div>
+  <div class="chart-wrap" id="salesChartWrap">
+   <div class="chart ${c.mode}">${c.bars.map(b=>{
+     const when=b.count===1
+      ?b.start.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(b.today?" (hari ini)":"")
+      :salesRangeLabel(b.start,b.end,true)+" · "+b.count+" hari";
+     const body=when+" · "+(b.orders?b.orders+" pesanan terbayar":"belum ada pembayaran");
+     return `<button type="button" class="bar-col" data-tip-title="${esc(rp(b.total))}" data-tip-body="${esc(body)}" aria-label="${esc(rp(b.total)+", "+body)}">
+     <span class="bar-wrap"><span class="bar ${b.today?"today":""}" style="height:${Math.max(3,Math.round(b.total/max*100))}%"></span></span>
+     <span class="bar-val">${salesBarVal(b.total,c.mode)}</span>
+     <span class="bar-day">${b.label}</span></button>`;}).join("")}</div>
+   <div class="chart-tip" id="salesChartTip" role="status"></div>
+  </div>
+ </div>`;
+}
+function bindSalesChart(){
+ const select=$("#salesMonthSelect");
+ if(select)select.onchange=()=>{sellerState.salesMonth=select.value;sellerDashboard();};
+ const wrap=$("#salesChartWrap"),tip=$("#salesChartTip");
+ if(!wrap||!tip)return;
+ const cols=[...wrap.querySelectorAll(".bar-col")];
+ const hide=()=>{tip.classList.remove("on");cols.forEach(x=>x.classList.remove("is-active"));};
+ const show=col=>{
+  cols.forEach(x=>x.classList.toggle("is-active",x===col));
+  tip.innerHTML="<b>"+esc(col.dataset.tipTitle)+"</b><span>"+esc(col.dataset.tipBody)+"</span>";
+  tip.classList.add("on");
+  const wr=wrap.getBoundingClientRect(),cr=col.getBoundingClientRect(),
+   br=col.querySelector(".bar").getBoundingClientRect();
+  const left=Math.max(0,Math.min(wr.width-tip.offsetWidth,
+   cr.left-wr.left+cr.width/2-tip.offsetWidth/2));
+  tip.style.left=left+"px";
+  tip.style.top=(br.top-wr.top-tip.offsetHeight-8)+"px";
+ };
+ cols.forEach(col=>{
+  col.addEventListener("mouseenter",()=>show(col));
+  col.addEventListener("focus",()=>show(col));
+  col.addEventListener("click",()=>show(col));
+ });
+ wrap.addEventListener("mouseleave",()=>{
+  if(window.matchMedia("(hover:hover)").matches)hide();
+ });
+}
 function sellerDashboard(){
  const paid=paidOrders();
  const revenue=paid.reduce((s,o)=>s+o.total,0);
@@ -3363,14 +3666,6 @@ function sellerDashboard(){
  const lowNotifs=sellerNotifications().filter(n=>n.productId)
   .sort((a,b)=>a.stockCount-b.stockCount);
  const lowStock=lowNotifs.length;
- const days=[];
- for(let i=6;i>=0;i--){
-  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
-  const next=d.getTime()+864e5;
-  const total=paid.filter(o=>o.paidAt>=d.getTime()&&o.paidAt<next).reduce((s,o)=>s+o.total,0);
-  days.push({label:d.toLocaleDateString("id-ID",{weekday:"short"}),total,today:i===0});
- }
- const max=Math.max(1,...days.map(d=>d.total));
  const top=[...PRODUCTS].sort((a,b)=>b.sold-a.sold).slice(0,5);
  $("#sellerContent").innerHTML=`
   <div class="kpi-grid">
@@ -3389,17 +3684,12 @@ function sellerDashboard(){
       <div class="row-actions"><button class="mini-btn" data-kact="notif-open" data-arg="${esc(sellerNotifArg(n))}">Buka</button></div></div>`;}).join("")}
    ${lowNotifs.length>5?`<button class="btn btn-dark btn-sm" data-kact="seller-tab" data-arg="notifikasi">Lihat Semua ${lowNotifs.length} di Notifikasi</button>`:""}
   </div>`:""}
-  <div class="panel"><h2>Penjualan 7 hari terakhir</h2><p class="p-sub">Berdasarkan tanggal pembayaran diterima.</p>
-   <div class="chart">${days.map(d=>`<div class="bar-col">
-     <div class="bar-wrap"><div class="bar ${d.today?"today":""}" style="height:${Math.max(3,Math.round(d.total/max*100))}%" title="${rp(d.total)}"></div></div>
-     <div class="bar-val">${d.total?rp(d.total).replace("Rp ",""):"0"}</div>
-     <div class="bar-day">${d.label}</div></div>`).join("")}</div>
-  </div>
+  ${salesChartHTML(paid)}
   <div class="grid-2">
    <div class="panel"><h2>Produk terlaris</h2><p class="p-sub">Berdasarkan total terjual sepanjang waktu.</p>
     ${top.map(p=>`<div class="row-card"><div class="cart-thumb">${art(p,p.colors[0],false)}</div>
      <div><h3>${esc(p.name)}</h3><div class="meta">${p.sold.toLocaleString("id-ID")} terjual · stok ${totalStock(p)} pcs · ${rp(p.price)}</div></div>
-     <button class="mini-btn" data-kact="edit-product" data-arg="${p.id}">Kelola</button></div>`).join("")}
+     <div class="row-actions"><button class="mini-btn" style="min-width:96px;padding:9px 20px" data-kact="edit-product" data-arg="${p.id}">Kelola</button></div></div>`).join("")}
    </div>
    <div class="panel"><h2>Pesanan terbaru</h2><p class="p-sub">Lima pesanan terakhir yang masuk ke toko.</p>
     ${DB.orders.slice(0,5).map(o=>`<div class="row-card"><div class="cart-thumb">${byId(o.items[0].id)?art(byId(o.items[0].id),byId(o.items[0].id).colors[0],false):""}</div>
@@ -3408,10 +3698,25 @@ function sellerDashboard(){
     <button class="btn btn-dark btn-sm" data-kact="seller-tab" data-arg="pesanan">Kelola Pesanan</button>
    </div>
   </div>`;
+ bindSalesChart();
 }
 function sellerProducts(){
  const q=sellerState.productQ.toLowerCase();
- const list=PRODUCTS.filter(p=>!q||(p.name+" "+p.cat+" "+p.col).toLowerCase().includes(q));
+ const filtered=PRODUCTS.filter(p=>!q||(p.name+" "+p.cat+" "+p.col).toLowerCase().includes(q));
+ /* stok = total semua ukuran dan warna (totalStock), sama dengan
+    angka "total stok" di baris produknya; seri diurutkan nama A–Z.
+    Salinan array, jadi urutan katalog asli tidak pernah berubah. */
+ const byName=(a,b)=>a.name.localeCompare(b.name,"id-ID");
+ const sorters={
+  "stock-asc":(a,b)=>totalStock(a)-totalStock(b)||byName(a,b),
+  "stock-desc":(a,b)=>totalStock(b)-totalStock(a)||byName(a,b),
+  "sold-desc":(a,b)=>b.sold-a.sold||byName(a,b),
+  "name-asc":byName,
+  "price-asc":(a,b)=>a.price-b.price||byName(a,b),
+  "price-desc":(a,b)=>b.price-a.price||byName(a,b)};
+ const list=sorters[sellerState.productSort]?[...filtered].sort(sorters[sellerState.productSort]):filtered;
+ const sortOptions=[["default","Urutan katalog"],["stock-asc","Stok tersedikit"],["stock-desc","Stok terbanyak"],
+  ["sold-desc","Paling laris"],["name-asc","Nama A–Z"],["price-asc","Harga terendah"],["price-desc","Harga tertinggi"]];
  const editing=sellerState.editId?byId(sellerState.editId):null;
  $("#sellerContent").innerHTML=`
   <div class="panel">
@@ -3420,13 +3725,16 @@ function sellerProducts(){
     <div style="display:flex;gap:9px;flex-wrap:wrap">
      <input id="sellerProductQ" type="search" placeholder="Cari produk…" value="${esc(sellerState.productQ)}"
       style="padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px">
+     <select id="sellerProductSort" aria-label="Urutkan produk"
+      style="padding:11px 46px 11px 14px;border:1.5px solid var(--line);border-radius:10px;background-color:var(--bg);min-height:44px;font-weight:600">
+      ${sortOptions.map(([v,l])=>`<option value="${v}" ${sellerState.productSort===v?"selected":""}>${l}</option>`).join("")}</select>
      <button class="btn btn-dark btn-sm" data-kact="new-product">+ Tambah Produk</button>
     </div>
    </div>
    ${list.map(p=>{const h=highlightFor(p);return `<div class="row-card ${h?"is-highlight":""}" data-product-id="${p.id}"${h?` data-highlight-size="${esc(h.size)}"`:""}>
      <div class="cart-thumb">${art(p,p.colors[0],false)}</div>
      <div><h3>${esc(p.name)}</h3>
-      <div class="meta">${esc(p.cat)} · ${esc(p.col)} · ${rp(p.price)}${p.was?` · <s>${rp(p.was)}</s>`:""} · ${p.sold.toLocaleString("id-ID")} terjual</div>
+      <div class="meta">${esc(p.cat)} · ${esc(p.col)} · ${rp(p.price)}${p.was?` · <s>${rp(p.was)}</s>`:""} · ${p.sold.toLocaleString("id-ID")} terjual · total stok <b>${totalStock(p)} pcs</b></div>
       <div class="stock-pills">${sizesOf(p).map(s=>`<span class="stock-pill ${p.stock[s]===0?"out":p.stock[s]<=3?"low":""} ${h&&h.size===s?"is-highlight":""}">${s}: ${p.stock[s]}</span>`).join("")}
       ${p.colors.map(c=>`<span class="stock-pill"><i class="color-dot" style="background:${c.h}"></i>${esc(c.n)}</span>`).join("")}</div>
       ${h?`<div class="stock-alert"><span>${esc(stockAlertText(p,h))}</span>${sellerState.editId===p.id?`<button type="button" data-kact="jump-stock-matrix">Ke matriks stok ↓</button>`:""}</div>`:""}
@@ -3439,6 +3747,8 @@ function sellerProducts(){
     </div>${sellerState.editId===p.id?productFormHTML(editing):""}`;}).join("")||`<div class="empty-state"><h3>Produk tidak ditemukan</h3><p>Coba kata kunci lain.</p></div>`}
   </div>
   ${sellerState.editId!==null&&!(editing&&list.some(p=>p.id===editing.id))?productFormHTML(editing):""}`;
+ const sortSelect=$("#sellerProductSort");
+ if(sortSelect)sortSelect.onchange=()=>{sellerState.productSort=sortSelect.value;sellerProducts();};
  const qInput=$("#sellerProductQ");
  qInput.oninput=()=>{sellerState.productQ=qInput.value;const pos=qInput.selectionStart;sellerProducts();
   const n=$("#sellerProductQ");n.focus();n.setSelectionRange(pos,pos);};
@@ -3611,7 +3921,7 @@ function sellerTransactions(){
  const totalPayout=rows.reduce((s,r)=>s+r.payout,0);
  const released=rows.filter(r=>r.status==="Dicairkan").reduce((s,r)=>s+r.payout,0);
  $("#sellerContent").innerHTML=`
-  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="kpi-grid kpi-3">
    <div class="kpi"><div class="k-label">Total pencairan</div><div class="k-value">${rp(totalPayout)}</div><div class="k-note">Setelah biaya layanan 2%</div></div>
    <div class="kpi"><div class="k-label">Sudah dicairkan</div><div class="k-value">${rp(released)}</div><div class="k-note">Dari pesanan yang sudah selesai</div></div>
    <div class="kpi"><div class="k-label">Menunggu</div><div class="k-value">${rp(totalPayout-released)}</div><div class="k-note">Cair setelah pembeli menerima pesanan</div></div>
@@ -3625,7 +3935,7 @@ function sellerTransactions(){
      <div class="cart-thumb">${byId(o.items[0].id)?art(byId(o.items[0].id),byId(o.items[0].id).colors[0],false):""}</div>
      <div><h3>${o.code} · ${esc(o.buyer.name)}</h3>
       <div class="meta">Dibayar ${fmtDate(o.paidAt)} via ${esc(o.payment||"-")} · Total pembeli ${rp(o.total)} · Biaya layanan ${rp(fee)}</div></div>
-     <div style="text-align:right"><b>${rp(payout)}</b><div class="meta">${status}</div></div>
+     <div class="row-amount"><b>${rp(payout)}</b><div class="meta">${status}</div></div>
     </div>`).join("")
    :`<div class="empty-state"><h3>Belum ada transaksi</h3><p>Transaksi muncul setelah pembeli menyelesaikan pembayaran.</p></div>`}
   </div>`;
@@ -4024,6 +4334,7 @@ document.addEventListener("click",e=>{
   const m=$("#stockMatrix");
   if(m)m.scrollIntoView({behavior:"smooth",block:"start"});
  }
+ else if(act==="sales-period"){sellerState.salesPeriod=arg;sellerDashboard();}
  else if(act==="order-tab"){sellerState.orderTab=arg;sellerState.highlightOrder=null;renderSeller();}
  else if(act==="notif-open"){
   const [kind,key,notifId,notifSize]=arg.split("|");
