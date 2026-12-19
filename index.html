@@ -33,6 +33,18 @@ img,svg{display:block}
 /* announcement */
 .announce{background:var(--ink);color:#F4F1EA;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:9px 16px;font-weight:600}
 .announce b{color:#D8C98A}
+.announce[hidden],.closed-bar[hidden]{display:none}
+.closed-bar{background:var(--clay);color:#FFF7EE;text-align:center;font-size:13px;line-height:1.55;padding:10px 16px;font-weight:600}
+.closed-bar b{font-weight:800}
+.store-closed-note{border:1.5px solid var(--clay);background:#F8E9E0;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:12px}
+.store-closed-note b{color:#8F3E1B}
+.min-order-note{border:1.5px dashed var(--clay);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.6;margin-top:12px}
+.btn:disabled,.look-btn:disabled{opacity:.45;cursor:not-allowed}
+.set-note{font-size:12.5px;color:var(--muted);line-height:1.6;font-weight:400}
+.set-warn{border:1.5px dashed var(--clay);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.6}
+.set-readonly{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.65}
+.set-readonly .mono{font-weight:600}
+.form-grid label.switch-row{display:flex;align-items:center;gap:11px;font-size:14px;min-height:44px;cursor:pointer}
 
 /* header */
 header.site{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -911,6 +923,7 @@ select::-ms-expand{display:none}
 </head>
 <body>
 <div class="announce"><b>Year End Sale</b> &nbsp;·&nbsp; Up to 30% off koleksi terpilih &nbsp;·&nbsp; 15–31 Desember 2026</div>
+<div class="closed-bar" id="closedBar" hidden></div>
 <header class="site">
   <div class="header-in">
     <button class="icon-btn burger" id="burgerBtn" aria-label="Buka menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
@@ -1207,8 +1220,9 @@ select::-ms-expand{display:none}
     </div>
     <div class="footer-store">
       <p class="footer-store-label">Studio &amp; toko</p>
-      <p>Jl. Abc No. xx, Def, Ghj.</p>
-      <p>Senin–Sabtu, 10.00–20.00 WIB.</p>
+      <p id="footerAddr">Jl. Abc No. xx, Def, Ghj.</p>
+      <p id="footerHours">Senin–Sabtu, 10.00–20.00 WIB.</p>
+      <p id="footerContact">WhatsApp 08xx-xxxx-xxxx · halo@kembara.id</p>
     </div>
   </div>
   <div class="footer-bottom">
@@ -2068,11 +2082,64 @@ const FAQS=[
  ["Berapa lama pesanan dikirim?","Pesanan yang sudah dibayar sebelum 15.00 WIB dikirim di hari yang sama dari Jakarta. Estimasi sampai: Jabodetabek 1–2 hari, Pulau Jawa 2–4 hari, luar Jawa 3–7 hari, tergantung kurir yang dipilih saat checkout."]
 ];
 let DB=null;
-function defaultSettings(){return{name:"KEMBARA Supply",tagline:"Urban outdoor apparel dari Jakarta, sejak 2019.",announce:"Year End Sale · Up to 30% off koleksi terpilih · 15–31 Desember 2026",address:"Jl. Abc No. xx, Def, Ghj",phone:"08xx-xxxx-xxxx",subsidyThreshold:500000,subsidyAmount:20000};}
-function seedVouchers(){return[
- {code:"KEMBARA10",type:"pct",value:10,min:0,max:50000,desc:"Diskon 10% semua produk, maks. Rp 50.000.",active:true,used:0},
- {code:"JALANJAUH",type:"pct",value:15,min:400000,max:100000,desc:"Diskon 15% untuk belanja min. Rp 400.000, maks. Rp 100.000.",active:true,used:0},
- {code:"ONGKIR20",type:"fixed",value:20000,min:250000,max:20000,desc:"Potongan Rp 20.000 untuk belanja min. Rp 250.000.",active:true,used:0}
+function defaultSettings(){return{name:"KEMBARA Supply",tagline:"Urban outdoor apparel dari Jakarta, sejak 2019.",
+ announce:"Year End Sale · Up to 30% off koleksi terpilih · 15–31 Desember 2026",announceOn:true,announceUntil:"2026-12-31",
+ address:"Jl. Abc No. xx, Def, Ghj",phone:"08xx-xxxx-xxxx",email:"halo@kembara.id",
+ subsidyThreshold:500000,subsidyAmount:20000,packingFee:0,minOrder:0,
+ hours:"Senin–Sabtu, 10.00–20.00 WIB",closed:false,reopenDate:"",closedMsg:"",
+ returnPolicy:"Bisa tukar ukuran dalam 30 hari sejak barang diterima, selama label masih terpasang dan produk belum dicuci. Chat CS dengan kode pesananmu, kami kirimkan alamat pengembalian dan ukuran pengganti dikirim setelah barang lama kami terima. Ongkir pengembalian ditanggung pembeli, ongkir pengganti kami yang tanggung."};}
+/* Pengaturan toko yang dikurasi: hanya hal yang memang keputusan
+   penjual yang bisa diubah, dan semuanya tercermin nyata di toko.
+   Tarif dasar kurir dan rekening pencairan tidak di sini. */
+function fmtDateOnly(iso){
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));if(!m)return "";
+ return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+}
+function announceActive(s){
+ if(!s.announceOn||!String(s.announce||"").trim())return false;
+ if(!s.announceUntil)return true;
+ const t=new Date();t.setHours(0,0,0,0);
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s.announceUntil);if(!m)return true;
+ return t<=new Date(+m[1],+m[2]-1,+m[3]);
+}
+function storeClosed(){return !!(DB&&DB.settings&&DB.settings.closed);}
+function closedNotice(){
+ const s=DB.settings;
+ return (s.closedMsg||"Kami sedang libur sementara. Katalog tetap bisa dilihat, pemesanan dibuka lagi setelah kami kembali.")
+  +(s.reopenDate?" Buka lagi "+fmtDateOnly(s.reopenDate)+".":"");
+}
+function closedNoteHTML(){return `<div class="store-closed-note" role="status"><b>Toko tutup sementara.</b> ${esc(closedNotice())}</div>`;}
+function minOrderShort(subtotal){const m=(DB&&DB.settings&&DB.settings.minOrder)||0;return m>0&&subtotal<m?m-subtotal:0;}
+/* Voucher: kuota total pemakaian (0 = tanpa batas) dan masa aktif.
+   Status diturunkan dari data setiap kali dibaca, jadi voucher yang
+   lewat tanggal atau kehabisan kuota berhenti sendiri di mana pun:
+   daftar penjual, pilihan checkout, hitungan diskon, dan submit. */
+function dateOnly(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+function voucherState(v){
+ const t=new Date();t.setHours(0,0,0,0);
+ const from=dateOnly(v.startDate),until=dateOnly(v.endDate);
+ if(!v.active)return{key:"nonaktif",label:"Nonaktif",pill:"batal",reason:"voucher ini sedang dinonaktifkan penjual"};
+ if(from&&t<from)return{key:"belum",label:"Belum mulai",pill:"menunggu",reason:"voucher ini baru berlaku mulai "+fmtDateOnly(v.startDate)};
+ if(until&&t>until)return{key:"kadaluarsa",label:"Kadaluarsa",pill:"batal",reason:"masa aktifnya berakhir "+fmtDateOnly(v.endDate)};
+ if((v.quota||0)>0&&(v.used||0)>=v.quota)return{key:"habis",label:"Kuota habis",pill:"batal",reason:"kuotanya sudah habis dipakai ("+(v.used||0)+" dari "+v.quota+")"};
+ return{key:"aktif",label:"Aktif",pill:"selesai",reason:""};
+}
+function voucherValid(v){return !!v&&voucherState(v).key==="aktif";}
+function voucherQuotaText(v){return (v.quota||0)>0?"sisa kuota "+Math.max(0,v.quota-(v.used||0))+" dari "+v.quota:"kuota tanpa batas";}
+function voucherPeriodText(v){
+ if(v.startDate&&v.endDate)return "berlaku "+fmtDateOnly(v.startDate)+" s.d. "+fmtDateOnly(v.endDate);
+ if(v.endDate)return "berlaku s.d. "+fmtDateOnly(v.endDate);
+ if(v.startDate)return "berlaku mulai "+fmtDateOnly(v.startDate);
+ return "tanpa batas waktu";
+}
+function seedVouchers(){
+ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const now=new Date(),endSale=new Date(now.getFullYear(),11,31);
+ const saleEnd=now<=endSale?iso(endSale):iso(new Date(now.getFullYear()+1,11,31));
+ return[
+ {code:"KEMBARA10",type:"pct",value:10,min:0,max:50000,desc:"Diskon 10% semua produk, maks. Rp 50.000.",active:true,used:0,quota:0,startDate:"",endDate:""},
+ {code:"JALANJAUH",type:"pct",value:15,min:400000,max:100000,desc:"Diskon 15% untuk belanja min. Rp 400.000, maks. Rp 100.000.",active:true,used:0,quota:100,startDate:"",endDate:saleEnd},
+ {code:"ONGKIR20",type:"fixed",value:20000,min:250000,max:20000,desc:"Potongan Rp 20.000 untuk belanja min. Rp 250.000.",active:true,used:0,quota:0,startDate:"",endDate:""}
 ];}
 function ensureMatrix(p){
  if(!p.stockMatrix||typeof p.stockMatrix!=="object")p.stockMatrix={};
@@ -2106,13 +2173,16 @@ function adjustStock(p,colorName,size,delta){
 }
 function orderTotals(items,voucherCode,ongkir){
  const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0);
- const v=(DB&&DB.vouchers?DB.vouchers:[]).find(x=>x.code===voucherCode&&x.active);
+ const v=(DB&&DB.vouchers?DB.vouchers:[]).find(x=>x.code===voucherCode&&voucherValid(x));
  let discount=0;
  if(v&&subtotal>=v.min)discount=v.type==="pct"?Math.min(Math.round(subtotal*v.value/100),v.max||Infinity):Math.min(v.value,subtotal);
  const thr=DB&&DB.settings?DB.settings.subsidyThreshold:500000,amt=DB&&DB.settings?DB.settings.subsidyAmount:20000;
  const subsidi=(subtotal-discount)>=thr?Math.min(amt,ongkir):0;
  const ongkirBayar=Math.max(0,ongkir-subsidi);
- return{subtotal,discount,ongkir,subsidi,ongkirBayar,total:subtotal-discount+ongkirBayar};
+ /* biaya packing per pesanan dari pengaturan penjual; pesanan benih
+    dibuat sebelum DB ada, jadi packing-nya 0 dan total lama utuh */
+ const packing=items.length&&DB&&DB.settings?Math.max(0,DB.settings.packingFee||0):0;
+ return{subtotal,discount,ongkir,subsidi,ongkirBayar,packing,total:subtotal-discount+ongkirBayar+packing};
 }
 function makeSeedOrder(seq,daysAgo,status,buyer,items,courier,ongkir,address,resi){
  const now=Date.now(),created=now-daysAgo*864e5;
@@ -2257,11 +2327,12 @@ function loadDB(){
  let raw=null;
  try{raw=JSON.parse(localStorage.getItem(DB_KEY)||"null");}catch(e){}
  DB=(raw&&raw.v===2)?raw:seedDB();
- if(!DB.settings)DB.settings=defaultSettings();
+ DB.settings={...defaultSettings(),...(DB.settings||{})};
  delete DB.theme;delete DB.claimed;
  document.body.removeAttribute("data-theme");
  if(!Array.isArray(DB.vouchers))DB.vouchers=seedVouchers();
  DB.vouchers=DB.vouchers.filter(v=>v.code!=="FLASH25");
+ DB.vouchers.forEach(v=>{v.quota=Math.max(0,+v.quota||0);v.startDate=v.startDate||"";v.endDate=v.endDate||"";v.used=v.used||0;});
  if(!DB.vouchers.length)DB.vouchers=seedVouchers();
  if(DB.voucherCode==="FLASH25")DB.voucherCode=null;
  if(/KEMBARA10|kode[^.]*diskon/i.test(DB.settings.announce||""))DB.settings.announce=defaultSettings().announce;
@@ -2279,7 +2350,7 @@ function loadDB(){
  wishlist=new Set(Array.isArray(DB.wishlist)?DB.wishlist.filter(id=>byId(id)):[]);
  voucher=null;
  if(DB.voucherCode){
-  const v=DB.vouchers.find(x=>x.code===DB.voucherCode&&x.active);
+  const v=DB.vouchers.find(x=>x.code===DB.voucherCode&&voucherValid(x));
   if(v)voucher={code:v.code};
  }
  expireOrders(false);
@@ -2307,7 +2378,12 @@ function expireOrders(notify=true){
 function applySettings(){
  const s=DB.settings;
  const ann=document.querySelector(".announce");
- if(ann)ann.textContent=s.announce;
+ if(ann){ann.textContent=s.announce;ann.hidden=!announceActive(s);}
+ const cb=$("#closedBar");
+ if(cb){cb.hidden=!s.closed;cb.innerHTML=s.closed?"<b>Toko tutup sementara.</b> "+esc(closedNotice()):"";}
+ const fa=$("#footerAddr");if(fa)fa.textContent=s.address;
+ const fh=$("#footerHours");if(fh)fh.textContent=s.hours+(s.closed?" · tutup sementara"+(s.reopenDate?", buka lagi "+fmtDateOnly(s.reopenDate):""):"");
+ const fc=$("#footerContact");if(fc)fc.textContent="WhatsApp "+s.phone+(s.email?" · "+s.email:"");
  const parts=s.name.trim().split(/\s+/);
  const word=parts[0].toUpperCase();let rest=parts.slice(1).join(" ")||"Supply Co";if(rest==="Supply")rest="Supply Co";
  $$(".logo .word").forEach(el=>el.innerHTML=esc(word)+"<span>.</span>");
@@ -2362,7 +2438,8 @@ function cartTotals(){
  const baseOngkir=cart.length?20000:0;
  const subsidi=(subtotal-discount)>=DB.settings.subsidyThreshold?Math.min(DB.settings.subsidyAmount,baseOngkir):0;
  const shipping=Math.max(0,baseOngkir-subsidi);
- return{subtotal,discount,shipping,subsidi,baseOngkir,total:subtotal-discount+shipping,count:cart.reduce((s,i)=>s+i.qty,0)};
+ const packing=cart.length?Math.max(0,DB.settings.packingFee||0):0;
+ return{subtotal,discount,shipping,subsidi,baseOngkir,packing,total:subtotal-discount+shipping+packing,count:cart.reduce((s,i)=>s+i.qty,0)};
 }
 function updateBadges(){
  const {count}=cartTotals();
@@ -2373,6 +2450,7 @@ function updateBadges(){
 function addToCart(id,colorIdx,size,qty,openDrawer=true){
  const p=byId(id);
  if(!p)return false;
+ if(storeClosed()){toast("Toko tutup sementara. "+closedNotice());return false;}
  if(!size){toast("Pilih ukuran dulu ya.");return false;}
  const max=stockFor(p,colorIdx,size);
  if(max===0){toast("Warna "+p.colors[colorIdx].n+" ukuran "+size+" sedang habis.");return false;}
@@ -2417,9 +2495,11 @@ function renderCart(){
   <div class="sum-row"><span>Subtotal</span><span>${rp(t.subtotal)}</span></div>
   <div class="sum-row"><span>Ongkir mulai (Jabodetabek)</span><span>${rp(t.baseOngkir)}</span></div>
   ${t.subsidi?`<div class="sum-row"><span>Subsidi ongkir</span><span class="disc">−${rp(t.subsidi)}</span></div>`:""}
+  ${t.packing?`<div class="sum-row"><span>Biaya packing</span><span>${rp(t.packing)}</span></div>`:""}
   <div class="sum-row total"><span>Total sementara</span><span>${rp(t.total)}</span></div>
   <p class="small muted" style="margin-top:7px">Ongkir final mengikuti kota tujuan dan kurir pilihanmu di checkout.</p>
-  <button class="btn btn-dark" id="checkoutBtn">Checkout</button>
+  ${storeClosed()?closedNoteHTML():minOrderShort(t.subtotal)?`<div class="min-order-note" role="status">Minimum belanja toko ini <b>${rp(DB.settings.minOrder)}</b>. Tambah <b>${rp(minOrderShort(t.subtotal))}</b> lagi untuk bisa checkout.</div>`:""}
+  <button class="btn btn-dark" id="checkoutBtn" ${storeClosed()||minOrderShort(t.subtotal)?"disabled":""}>${storeClosed()?"Toko tutup sementara":"Checkout"}</button>
   <button class="btn btn-outline" data-close style="margin-top:10px">Lanjut belanja</button>`;
  const co=$("#checkoutBtn");if(co)co.onclick=openCheckout;
 }
@@ -2438,7 +2518,8 @@ function renderWish(){
 function cardHTML(p){
  const ci=Math.min(cardColor[p.id]||0,p.colors.length-1),col=p.colors[ci],sold=totalStock(p)===0;
  const tag=sold?`<span class="card-tag sold">Sold out</span>`:p.was?`<span class="card-tag sale">Sale −${offPct(p)}%</span>`:p.isNew?`<span class="card-tag">New</span>`:"";
- const qa=sold?`<div class="quick-add"><div class="qa-label">Stok habis</div><div class="qa-sizes"><button data-notify="${p.id}" style="min-width:150px">Kabari saya</button></div></div>`
+ const qa=storeClosed()?`<div class="quick-add"><div class="qa-label">Toko tutup sementara</div><div class="qa-sizes"><button disabled style="min-width:150px">Tutup sementara</button></div></div>`
+  :sold?`<div class="quick-add"><div class="qa-label">Stok habis</div><div class="qa-sizes"><button data-notify="${p.id}" style="min-width:150px">Kabari saya</button></div></div>`
   :`<div class="quick-add"><div class="qa-label">Quick add — pilih ukuran</div><div class="qa-sizes">${sizesOf(p).map(s=>`<button data-quick="${p.id}" data-size="${s}" ${stockFor(p,ci,s)===0?"disabled":""} aria-label="Tambah ${esc(p.name)} ukuran ${s}">${s==="All Size"?"Add to cart":s}</button>`).join("")}</div></div>`;
  const revs=DB.reviews.filter(r=>r.productId===p.id&&!r.hidden);
  return `<article class="card" data-card="${p.id}">
@@ -2480,14 +2561,15 @@ function renderFeatured(){
    <div class="field-label"><span>Quantity</span></div>
    <div class="qty-row">
      <div class="qty"><button data-featqty="-1" aria-label="Kurangi jumlah">−</button><span id="featQtyVal">${featQty}</span><button data-featqty="1" aria-label="Tambah jumlah">+</button></div>
-     <button class="btn btn-outline" id="featAdd">Add to cart</button>
+     <button class="btn btn-outline" id="featAdd" ${storeClosed()?"disabled":""}>Add to cart</button>
    </div>
    <div class="buy-row">
-     <button class="btn btn-dark" id="featBuy">Beli sekarang</button>
+     <button class="btn btn-dark" id="featBuy" ${storeClosed()?"disabled":""}>${storeClosed()?"Toko tutup sementara":"Beli sekarang"}</button>
    </div>
+   ${storeClosed()?closedNoteHTML():""}
    <div class="accordions">
      <details><summary>Bahan &amp; perawatan</summary><div class="acc-body">${esc(p.material)} Cuci terbalik dengan air dingin, jemur di tempat teduh.</div></details>
-     <details><summary>Pengiriman &amp; tukar ukuran</summary><div class="acc-body">Dikirim dari Jakarta di hari yang sama untuk pesanan yang sudah dibayar sebelum 15.00 WIB. Subsidi ongkir ${rp(DB.settings.subsidyAmount)} untuk belanja di atas ${rp(DB.settings.subsidyThreshold)}. Tukar ukuran dalam 30 hari selama label terpasang.</div></details>
+     <details><summary>Pengiriman &amp; tukar ukuran</summary><div class="acc-body">Dikirim dari Jakarta di hari yang sama untuk pesanan yang sudah dibayar sebelum 15.00 WIB. Subsidi ongkir ${rp(DB.settings.subsidyAmount)} untuk belanja di atas ${rp(DB.settings.subsidyThreshold)}.${DB.settings.packingFee?" Biaya packing "+rp(DB.settings.packingFee)+" per pesanan.":""} ${esc(DB.settings.returnPolicy)}</div></details>
      <details><summary>Detail ukuran</summary><div class="acc-body">Model tinggi 176 cm memakai ukuran M. Potongan relaxed, kalau ragu ambil satu ukuran di atas biasanya.</div></details>
    </div>
  </div>`;
@@ -2507,7 +2589,17 @@ function renderRecent(){
 }
 function renderFAQ(){
  const el=$("#faqList");if(!el)return;
- el.innerHTML=FAQS.map(([q,a])=>`<details><summary>${esc(q)}</summary><div class="faq-body">${esc(a)}</div></details>`).join("");
+ const s=DB.settings;
+ const list=FAQS.map(([q,a],i)=>{
+  if(i===1)return[q,s.returnPolicy];
+  if(i===2)return[q,"Ongkir dihitung dari kota tujuan, kurir yang dipilih, dan berat paket, mengikuti tarif kurirnya. Belanja di atas "+rp(s.subsidyThreshold)+" (setelah diskon voucher) mendapat subsidi ongkir dari toko sampai "+rp(s.subsidyAmount)+", dan rinciannya tampil transparan di checkout: ongkir asli, subsidi, dan ongkir yang kamu bayar."
+   +(s.packingFee?" Biaya packing "+rp(s.packingFee)+" per pesanan, tampil sebagai baris tersendiri.":"")
+   +(s.minOrder?" Minimum belanja "+rp(s.minOrder)+" per pesanan.":"")
+   +" Kurir instant tersedia untuk wilayah Jabodetabek."];
+  return[q,a];
+ });
+ if(s.closed)list.unshift(["Kenapa toko tidak bisa dipesan sekarang?","Toko sedang tutup sementara. "+closedNotice()+" Katalog tetap bisa dilihat, dan pesanan yang sudah dibuat tetap kami proses."]);
+ el.innerHTML=list.map(([q,a])=>`<details><summary>${esc(q)}</summary><div class="faq-body">${esc(a)}</div></details>`).join("");
 }
 function renderHome(){
  renderInto($("#newArrivalTrack"),PRODUCTS.filter(p=>p.isNew));
@@ -2515,7 +2607,7 @@ function renderHome(){
  renderFeatured();
  renderCollections();renderTiles();renderLooks();
  renderRecent();renderFAQ();
- const items=["Urban Outdoor","Subsidi ongkir di atas Rp 500rb","Tukar ukuran 30 hari","Garansi jahitan 1 tahun","Dikirim dari Jakarta","Year End Sale up to 30% off"];
+ const items=["Urban Outdoor","Subsidi ongkir di atas "+rp(DB.settings.subsidyThreshold),"Tukar ukuran 30 hari","Garansi jahitan 1 tahun","Dikirim dari Jakarta",storeClosed()?"Toko tutup sementara":"Year End Sale up to 30% off"];
  const seq=items.map(i=>`<span>${i} ✦</span>`).join("");
  $("#marqueeTrack").innerHTML=seq+seq;
 }
@@ -2609,7 +2701,7 @@ function renderLooks(){
   return `<article class="look">
    <div class="look-media" style="background:${l.bg}">${arts}</div>
    <div class="look-info"><h3>${esc(l.name)}</h3><p>${esc(l.desc)}</p>
-   <div class="look-foot"><b>${rp(total)}</b><button class="look-btn" data-look="${i}" aria-label="Shop the look: ${esc(l.name)}">Shop the look</button></div></div>
+   <div class="look-foot"><b>${rp(total)}</b><button class="look-btn" data-look="${i}" ${storeClosed()?"disabled":""} aria-label="Shop the look: ${esc(l.name)}">${storeClosed()?"Tutup sementara":"Shop the look"}</button></div></div>
   </article>`;}).join("");
 }
 function showSlide(i){
@@ -2711,6 +2803,7 @@ function orderSummaryRows(o){
  ${o.discount?`<div class="sum-row"><span>Diskon ${esc(o.voucherCode||"voucher")}</span><span class="disc">−${rp(o.discount)}</span></div>`:""}
  <div class="sum-row"><span>Ongkir ${esc(o.courier.name)} ${esc(o.courier.service)}</span><span>${rp(o.ongkir)}</span></div>
  ${o.subsidi?`<div class="sum-row"><span>Subsidi ongkir</span><span class="disc">−${rp(o.subsidi)}</span></div>`:""}
+ ${o.packing?`<div class="sum-row"><span>Biaya packing</span><span>${rp(o.packing)}</span></div>`:""}
  <div class="sum-row total"><span>Total</span><span>${rp(o.total)}</span></div>`;
 }
 function reviewFor(orderCode,item){
@@ -2962,12 +3055,15 @@ function renderDetail(){
       <button class="btn btn-outline" data-kact="share-product" data-arg="${p.id}">Bagikan</button>
     </div>
     <div class="buy-row">
-      ${sold?`<button class="btn btn-dark" data-notify="${p.id}">Kabari saya saat restock</button>`
+      ${storeClosed()?`<button class="btn btn-outline" disabled>Add to cart</button><button class="btn btn-dark" disabled>Toko tutup sementara</button>`
+        :sold?`<button class="btn btn-dark" data-notify="${p.id}">Kabari saya saat restock</button>`
         :`<button class="btn btn-outline" id="detailAdd">Add to cart</button><button class="btn btn-dark" id="detailBuy">Beli sekarang</button>`}
     </div>
+    ${storeClosed()?closedNoteHTML():""}
     <div class="accordions">
       <details open><summary>Bahan</summary><div class="acc-body">${esc(p.material)}</div></details>
-      <details><summary>Pengiriman &amp; tukar ukuran</summary><div class="acc-body">Dikirim dari Jakarta di hari yang sama untuk pesanan yang sudah dibayar sebelum 15.00 WIB. Subsidi ongkir ${rp(DB.settings.subsidyAmount)} untuk belanja di atas ${rp(DB.settings.subsidyThreshold)}. Tukar ukuran 30 hari.</div></details>
+      <details><summary>Pengiriman &amp; ongkir</summary><div class="acc-body">Dikirim dari Jakarta di hari yang sama untuk pesanan yang sudah dibayar sebelum 15.00 WIB. Tarif ongkir mengikuti kurir; subsidi ongkir dari toko ${rp(DB.settings.subsidyAmount)} untuk belanja di atas ${rp(DB.settings.subsidyThreshold)}.${DB.settings.packingFee?" Biaya packing "+rp(DB.settings.packingFee)+" per pesanan.":""}${DB.settings.minOrder?" Minimum belanja "+rp(DB.settings.minOrder)+" per pesanan.":""} Jam operasional: ${esc(DB.settings.hours)}.</div></details>
+      <details><summary>Retur &amp; tukar ukuran</summary><div class="acc-body">${esc(DB.settings.returnPolicy)}</div></details>
     </div>
     ${productReviewsHTML(p)}
   </div>
@@ -3005,6 +3101,9 @@ function currentCourier(){
 function openCheckout(){
  if(!cart.length){toast("Keranjang masih kosong.");return;}
  clampCart();
+ if(storeClosed()){toast("Toko tutup sementara. "+closedNotice());renderCart();return;}
+ {const sub=cart.reduce((a,i)=>a+byId(i.id).price*i.qty,0),short=minOrderShort(sub);
+  if(short){toast("Minimum belanja "+rp(DB.settings.minOrder)+". Tambah "+rp(short)+" lagi untuk checkout.");renderCart();return;}}
  const drawer=$("#cartDrawer");drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true");
  const saved=(user&&DB.addresses[user.email])||[];
  const first=saved[0];
@@ -3016,6 +3115,7 @@ function openCheckout(){
  openLayer($("#checkoutWrap"));
 }
 function renderCheckout(){
+ if(voucher&&!voucherValid(voucherDef(voucher.code)))voucher=null;
  const items=checkoutItems();
  const courier=currentCourier();
  const t=orderTotals(items,voucher?voucher.code:null,courier.price);
@@ -3024,7 +3124,7 @@ function renderCheckout(){
    <option value="">Pilih ${label.toLowerCase()}</option>
    ${addressOptions(level).map(o=>`<option value="${esc(o)}" ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
  const opts=courierOptions(coState.provinsi||"DKI Jakarta",coState.kota||"Jakarta Selatan",items);
- const activeVouchers=DB.vouchers.filter(v=>v.active);
+ const activeVouchers=DB.vouchers.filter(voucherValid);
  const selectedVoucher=voucher?voucherDef(voucher.code):null;
  $("#checkoutContent").innerHTML=`
   <h2>Checkout</h2>
@@ -3077,14 +3177,15 @@ function renderCheckout(){
        return `<button type="button" class="voucher-option ${selected?"on":""}" data-checkout-voucher="${esc(v.code)}" aria-pressed="${selected}" ${eligible?"":"disabled"}>
         <span class="v-code">${esc(v.code)}</span>
         <span class="v-desc">${esc(v.desc)}</span>
-        <span class="v-state">${selected?"Sedang dipakai":eligible?"Ketuk untuk memakai":"Min. belanja "+rp(v.min)}</span>
+        <span class="v-state">${selected?"Sedang dipakai":eligible?"Ketuk untuk memakai":"Min. belanja "+rp(v.min)}${(v.quota||0)>0?" · "+voucherQuotaText(v):""}${v.endDate?" · s.d. "+fmtDateOnly(v.endDate):""}</span>
        </button>`;}).join("")}</div>`
       :`<p class="small muted" style="margin:12px 0">Belum ada voucher aktif saat ini.</p>`}
      <div class="voucher-row"><input id="checkoutVoucherInput" placeholder="Masukkan kode voucher" value="${voucher?esc(voucher.code):""}" aria-label="Kode voucher checkout" autocomplete="off"><button type="button" class="mini-btn" id="checkoutVoucherApply" style="min-height:44px">Pakai</button></div>
      <div class="voucher-msg" id="checkoutVoucherMsg" role="status">${voucher?(t.discount?`Voucher ${esc(voucher.code)} aktif, diskon ${rp(t.discount)}.`:`Voucher ${esc(voucher.code)} belum memenuhi syarat belanja minimum.`):""}</div>
     </div>
+    ${storeClosed()?closedNoteHTML():minOrderShort(t.subtotal)?`<div class="min-order-note" role="status">Minimum belanja toko ini <b>${rp(DB.settings.minOrder)}</b>. Tambah <b>${rp(minOrderShort(t.subtotal))}</b> lagi untuk bisa membuat pesanan.</div>`:""}
     <div class="form-err" id="checkoutErr"></div>
-    <button class="btn btn-dark" type="submit" style="border-radius:12px;width:100%">Buat Pesanan · ${rp(t.total)}</button>
+    <button class="btn btn-dark" type="submit" style="border-radius:12px;width:100%" ${storeClosed()||minOrderShort(t.subtotal)?"disabled":""}>${storeClosed()?"Toko tutup sementara":"Buat Pesanan · "+rp(t.total)}</button>
     <p class="small muted">Setelah pesanan dibuat, kamu diarahkan ke halaman pembayaran. Batas pembayaran 24 jam.</p>
    </form>
    <aside class="summary-box">
@@ -3096,6 +3197,7 @@ function renderCheckout(){
     ${t.subsidi?`<div class="sum-row"><span>Subsidi ongkir (belanja ≥ ${rp(DB.settings.subsidyThreshold)})</span><span class="disc">−${rp(t.subsidi)}</span></div>
     <div class="sum-row"><span>Ongkir yang dibayar</span><span>${t.ongkirBayar===0?"Gratis":rp(t.ongkirBayar)}</span></div>`
     :`<p class="small muted" style="margin-top:7px">Belanja ${rp(DB.settings.subsidyThreshold-(t.subtotal-t.discount))} lagi untuk subsidi ongkir ${rp(DB.settings.subsidyAmount)}.</p>`}
+    ${t.packing?`<div class="sum-row"><span>Biaya packing</span><span>${rp(t.packing)}</span></div>`:""}
     <div class="sum-row total"><span>Total bayar</span><span>${rp(t.total)}</span></div>
    </aside>
   </div>`;
@@ -3131,7 +3233,9 @@ function renderCheckout(){
  const applyCheckoutVoucher=codeRaw=>{
   const code=String(codeRaw||"").trim().toUpperCase(),v=voucherDef(code);
   if(!code){voucherMsg.textContent="Masukkan kode voucher dulu ya.";voucherMsg.style.color="var(--sale)";return;}
-  if(!v||!v.active){voucherMsg.textContent="Kode voucher tidak ditemukan atau sudah tidak aktif.";voucherMsg.style.color="var(--sale)";return;}
+  if(!v){voucherMsg.textContent="Kode voucher tidak ditemukan. Periksa lagi tulisannya ya.";voucherMsg.style.color="var(--sale)";return;}
+  {const st=voucherState(v);
+   if(st.key!=="aktif"){voucherMsg.textContent="Voucher "+code+" tidak bisa dipakai: "+st.reason+".";voucherMsg.style.color="var(--sale)";return;}}
   if(t.subtotal<v.min){voucherMsg.textContent="Voucher "+code+" berlaku untuk belanja min. "+rp(v.min)+". Subtotalmu sekarang "+rp(t.subtotal)+".";voucherMsg.style.color="var(--sale)";return;}
   voucher={code};updateBadges();rerender();toast("Voucher "+code+" dipakai di checkout.");
  };
@@ -3149,6 +3253,12 @@ function renderCheckout(){
    wa=String(f.get("wa")||"").trim(),jalan=String(f.get("jalan")||"").trim(),
    kodePos=String(f.get("kodePos")||"").trim(),catatan=String(f.get("catatan")||"").trim();
   const err=$("#checkoutErr");
+  if(storeClosed()){err.textContent="Toko tutup sementara. "+closedNotice();return;}
+  {const sub=cart.reduce((a,i)=>a+byId(i.id).price*i.qty,0),short=minOrderShort(sub);
+   if(short){err.textContent="Minimum belanja "+rp(DB.settings.minOrder)+". Tambah "+rp(short)+" lagi untuk bisa membuat pesanan.";return;}}
+  if(voucher){const vv=voucherDef(voucher.code),st=vv?voucherState(vv):null;
+   if(!vv||st.key!=="aktif"){const why=st?st.reason:"";voucher=null;updateBadges();rerender();
+    $("#checkoutErr").textContent="Voucher tadi sudah tidak bisa dipakai"+(why?": "+why:"")+". Rincian diperbarui, periksa totalnya lalu buat pesanan lagi.";return;}}
   if(nama.length<3){err.textContent="Isi nama penerima dulu ya.";return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="Format email sepertinya belum tepat. Email dipakai untuk melacak pesanan.";return;}
   if(!/^(\+?62|0)8\d{7,12}$/.test(wa.replace(/[\s-]/g,""))){err.textContent="Nomor WhatsApp sepertinya belum valid.";return;}
@@ -3171,7 +3281,7 @@ function renderCheckout(){
    payment:null,paidAt:null,processedAt:null,shippedAt:null,receivedAt:null,resi:null,
    history:[{t:now,label:"Pesanan dibuat"}]};
   orderItems.forEach(i=>{const p=byId(i.id);adjustStock(p,i.color,i.size,-i.qty);p.sold+=i.qty;});
-  if(voucher){const v=voucherDef(voucher.code);if(v)v.used=(v.used||0)+1;}
+  if(voucher&&totals.discount>0){const v=voucherDef(voucher.code);if(v)v.used=(v.used||0)+1;}
   DB.orders.unshift(order);
   if(user&&$("#coSaveAddr")&&$("#coSaveAddr").checked){
    if(!DB.addresses[user.email])DB.addresses[user.email]=[];
@@ -3555,15 +3665,17 @@ function openReview(code,idx){
 function chatReply(msg){
  const m=msg.toLowerCase();
  if(/lacak|resi|pesanan saya|status/.test(m))return "Untuk melacak pesanan, buka menu akun di kanan atas lalu klik Lacak Pesanan dan masukkan kode pesanan dan email checkout kamu. Di sana terlihat status pembayaran, nomor resi, dan tombol Pesanan Diterima.";
- if(/ongkir|subsidi|gratis/.test(m))return "Ongkir dihitung dari kota tujuan, kurir, dan berat paket. Belanja di atas "+rp(DB.settings.subsidyThreshold)+" setelah diskon mendapat subsidi ongkir sampai "+rp(DB.settings.subsidyAmount)+", rinciannya tampil transparan di checkout.";
- if(/ukuran|size|tukar/.test(m))return "Setiap produk punya size guide di halaman detail. Ukuran kami standar Asia potongan relaxed, model 176 cm memakai M. Kalau tetap salah ukuran, bisa tukar dalam 30 hari selama label terpasang.";
+ if(/ongkir|subsidi|gratis|packing|minimum/.test(m))return "Ongkir mengikuti tarif kurir, dihitung dari kota tujuan, kurir, dan berat paket. Belanja di atas "+rp(DB.settings.subsidyThreshold)+" setelah diskon mendapat subsidi ongkir dari toko sampai "+rp(DB.settings.subsidyAmount)+", rinciannya tampil transparan di checkout."+(DB.settings.packingFee?" Biaya packing "+rp(DB.settings.packingFee)+" per pesanan.":"")+(DB.settings.minOrder?" Minimum belanja "+rp(DB.settings.minOrder)+".":"");
+ if(/retur|tukar|pengembalian/.test(m))return DB.settings.returnPolicy;
+ if(/tutup|libur|buka|jam operasional|jam buka/.test(m))return storeClosed()?"Toko sedang tutup sementara. "+closedNotice():"Jam operasional kami "+DB.settings.hours+". Pesanan yang sudah dibayar sebelum 15.00 WIB dikirim di hari yang sama.";
+ if(/ukuran|size/.test(m))return "Setiap produk punya size guide di halaman detail. Ukuran kami standar Asia potongan relaxed, model 176 cm memakai M. Kalau tetap salah ukuran, kebijakan tukar kami: "+DB.settings.returnPolicy;
  if(/bayar|pembayaran|qris|va|virtual|e-?wallet|kartu/.test(m))return "Pembayaran bisa via virtual account BCA/Mandiri/BRI, QRIS, e-wallet OVO/DANA/GoPay, dan kartu. Setelah pesanan dibuat kamu punya 24 jam untuk membayar, lalu klik Saya Sudah Bayar di halaman pembayaran.";
  if(/voucher|diskon|promo|kode/.test(m))return "Voucher yang tersedia tampil di halaman checkout, di atas tombol Buat Pesanan. Pilih salah satu di sana atau masukkan kodenya, diskonnya langsung terhitung di ringkasan pesanan.";
  if(/stok|habis|restock/.test(m))return "Stok per warna dan ukuran terlihat di halaman detail produk. Kalau ukuran favoritmu habis, klik Kabari saya dan kami email saat restock.";
  if(/garansi|jahitan|rusak/.test(m))return "Semua produk bergaransi jahitan dan kancing 1 tahun pemakaian normal. Kalau ada kerusakan, kirim foto dan kode pesananmu ke sini, kami bantu proses perbaikannya.";
  if(/halo|hai|pagi|siang|sore|malam/.test(m))return "Halo! Selamat datang di "+DB.settings.name+". Mau tanya soal ukuran, ongkir, pembayaran, atau lacak pesanan?";
  if(/terima kasih|makasih|thanks/.test(m))return "Sama-sama! Senang bisa membantu. Selamat jalan jauh dengan KEMBARA.";
- return "Terima kasih pesannya. Untuk bantuan tercepat, coba tanyakan soal ukuran, ongkir, pembayaran, voucher, atau lacak pesanan. Tim kami juga bisa dihubungi di "+DB.settings.phone+" Senin–Sabtu 09.00–18.00 WIB.";
+ return "Terima kasih pesannya. Untuk bantuan tercepat, coba tanyakan soal ukuran, ongkir, pembayaran, voucher, atau lacak pesanan. Tim kami juga bisa dihubungi via WhatsApp "+DB.settings.phone+(DB.settings.email?" atau "+DB.settings.email:"")+", "+DB.settings.hours+".";
 }
 function renderChat(){
  const body=$("#chatBody");
@@ -3706,7 +3818,7 @@ function renderSeller(){
   ulasan:["Ulasan Pembeli","Balas ulasan untuk membangun kepercayaan, atau sembunyikan yang tidak pantas."],
   voucher:["Voucher","Buat dan kelola voucher yang tampil untuk pembeli di halaman checkout."],
   notifikasi:["Notifikasi","Stok menipis per ukuran dan pesanan yang membutuhkan tindakan."],
-  pengaturan:["Pengaturan Toko","Nama toko, pengumuman, dan subsidi ongkir."]};
+  pengaturan:["Pengaturan Toko","Pengumuman, subsidi ongkir, jam operasional, mode libur, kontak, dan kebijakan retur. Semuanya langsung terasa di toko."]};
  shell.innerHTML=`<div class="seller-layout">
   <aside class="seller-side">
    <div class="s-store">${esc(DB.settings.name.split(" ")[0].toUpperCase())}<span>.</span></div>
@@ -4154,7 +4266,7 @@ function sellerOrders(){
 function transactionRows(){
  return paidOrders().map(o=>{
   const fee=Math.round((o.subtotal-o.discount)*0.02);
-  const payout=o.subtotal-o.discount-fee+o.ongkirBayar;
+  const payout=o.subtotal-o.discount-fee+o.ongkirBayar+(o.packing||0);
   return{order:o,fee,payout,status:o.status==="selesai"?"Dicairkan":"Menunggu penyelesaian"};
  });
 }
@@ -4217,16 +4329,16 @@ function sellerReviews(){
 function sellerVouchers(){
  $("#sellerContent").innerHTML=`
   <div class="panel"><h2>Voucher aktif dan nonaktif</h2>
-   <p class="p-sub">Voucher aktif hanya tampil di halaman checkout pembeli, di atas tombol Buat Pesanan. Voucher yang sudah dipakai di pesanan tercatat jumlah pemakaiannya.</p>
-   ${DB.vouchers.map(v=>`<div class="row-card">
+   <p class="p-sub">Hanya voucher yang sedang berlaku yang tampil di checkout pembeli. Voucher yang lewat masa aktifnya atau kehabisan kuota berhenti sendiri, tanpa perlu dinonaktifkan manual.</p>
+   ${DB.vouchers.map(v=>{const st=voucherState(v);return `<div class="row-card">
      <div class="cart-thumb" style="display:grid;place-items:center;font-weight:900;font-size:19px;color:var(--olive)">%</div>
-     <div><h3>${esc(v.code)} ${v.active?'<span class="status-pill selesai">Aktif</span>':'<span class="status-pill batal">Nonaktif</span>'}</h3>
-      <div class="meta">${esc(v.desc)} Min. belanja ${rp(v.min)} · dipakai ${v.used||0} kali</div></div>
+     <div><h3>${esc(v.code)} <span class="status-pill ${st.pill}">${st.label}</span></h3>
+      <div class="meta">${esc(v.desc)} Min. belanja ${rp(v.min)} · dipakai ${v.used||0} kali · ${voucherQuotaText(v)} · ${voucherPeriodText(v)}</div></div>
      <div class="row-actions">
       <button class="mini-btn" data-kact="toggle-voucher" data-arg="${v.code}">${v.active?"Nonaktifkan":"Aktifkan"}</button>
       <button class="mini-btn" data-kact="delete-voucher" data-arg="${v.code}" style="color:var(--sale);border-color:var(--sale)">Hapus</button>
      </div>
-    </div>`).join("")}
+    </div>`;}).join("")}
   </div>
   <div class="panel"><h2>Buat voucher baru</h2>
    <form class="form-grid" id="voucherForm" novalidate>
@@ -4238,6 +4350,11 @@ function sellerVouchers(){
     <div class="grid-2">
      <label>Minimum belanja (Rp)<input name="min" type="number" min="0" step="10000" value="0"></label>
      <label>Maksimum diskon (Rp)<input name="max" type="number" min="0" step="10000" placeholder="Untuk voucher persen"></label>
+    </div>
+    <div class="grid-3">
+     <label>Kuota total pemakaian<input name="quota" type="number" min="0" step="1" value="0"><span class="set-note">0 berarti tanpa batas. Kuota berkurang tiap pesanan yang memakai voucher ini.</span></label>
+     <label>Mulai berlaku<input name="startDate" type="date"><span class="set-note">Kosongkan bila langsung berlaku.</span></label>
+     <label>Berlaku sampai<input name="endDate" type="date"><span class="set-note">Kosongkan bila tanpa batas waktu.</span></label>
     </div>
     <label>Keterangan untuk pembeli<input name="desc" placeholder="Diskon 10% semua produk, maks. Rp 50.000."></label>
     <div class="form-err" id="voucherErr"></div>
@@ -4256,11 +4373,19 @@ function sellerVouchers(){
   if(!value||value<1){err.textContent="Nilai voucher harus lebih dari 0.";return;}
   if(type==="pct"&&(value>90)){err.textContent="Diskon persen maksimal 90%.";return;}
   if(type==="pct"&&!max){err.textContent="Isi maksimum diskon untuk voucher persen.";return;}
-  DB.vouchers.push({code,type,value,min,max:type==="fixed"?value:max,
+  const quotaRaw=String(f.get("quota")||"").trim(),quota=quotaRaw===""?0:Number(quotaRaw);
+  if(!Number.isInteger(quota)||quota<0||quota>100000){err.textContent="Kuota harus bilangan utuh 0 sampai 100.000. 0 berarti tanpa batas.";return;}
+  const startDate=String(f.get("startDate")||""),endDate=String(f.get("endDate")||"");
+  if(startDate&&endDate&&dateOnly(endDate)<dateOnly(startDate)){err.textContent="Tanggal berakhir lebih awal dari tanggal mulai. Periksa masa aktifnya ya.";return;}
+  {const t=new Date();t.setHours(0,0,0,0);
+   if(endDate&&dateOnly(endDate)<t){err.textContent="Masa aktifnya sudah berakhir sebelum voucher dibuat. Pilih tanggal berakhir yang akan datang.";return;}}
+  const nv={code,type,value,min,max:type==="fixed"?value:max,
    desc:desc||(type==="pct"?"Diskon "+value+"% untuk belanja min. "+rp(min)+".":"Potongan "+rp(value)+" untuk belanja min. "+rp(min)+"."),
-   active:true,used:0});
+   active:true,used:0,quota,startDate,endDate};
+  DB.vouchers.push(nv);
   saveDB();renderSeller();
-  toast("Voucher "+code+" dibuat dan tampil di halaman checkout.");
+  toast(voucherValid(nv)?"Voucher "+code+" dibuat dan tampil di halaman checkout"+(quota?", kuota "+quota+" pemakaian":"")+(endDate?", berlaku s.d. "+fmtDateOnly(endDate):"")+"."
+   :"Voucher "+code+" dibuat, baru tampil di checkout mulai "+fmtDateOnly(startDate)+".");
  };
 }
 function sellerNotifs(){
@@ -4280,38 +4405,115 @@ function sellerNotifs(){
 }
 function sellerSettings(){
  const s=DB.settings;
+ const annState=!s.announceOn?"Sedang dimatikan, bar pengumuman tidak tampil di toko."
+  :announceActive(s)?"Sedang tampil di bar atas toko"+(s.announceUntil?", otomatis hilang setelah "+fmtDateOnly(s.announceUntil):"")+"."
+  :"Sudah lewat tanggal berakhirnya, jadi bar pengumuman otomatis disembunyikan.";
  $("#sellerContent").innerHTML=`
-  <div class="panel"><h2>Profil toko</h2>
-   <form class="form-grid" id="settingsForm" novalidate>
+  <form id="settingsForm" novalidate>
+  <div class="panel"><h2>Pengumuman toko</h2>
+   <p class="p-sub">${esc(annState)}</p>
+   <div class="form-grid">
+    <label>Teks pengumuman di atas toko<input name="announce" maxlength="140" value="${esc(s.announce)}"></label>
     <div class="grid-2">
-     <label>Nama toko<input name="name" value="${esc(s.name)}"></label>
-     <label>Telepon / WhatsApp toko<input name="phone" value="${esc(s.phone)}"></label>
+     <label class="switch-row"><input type="checkbox" name="announceOn" ${s.announceOn?"checked":""}> Tampilkan pengumuman</label>
+     <label>Berlaku sampai (kosongkan bila tanpa batas)<input name="announceUntil" type="date" value="${esc(s.announceUntil||"")}"></label>
     </div>
-    <label>Tagline<textarea name="tagline">${esc(s.tagline)}</textarea></label>
-    <label>Alamat pengirim (untuk label)<textarea name="address">${esc(s.address)}</textarea></label>
-    <label>Teks pengumuman di atas toko<input name="announce" value="${esc(s.announce)}"></label>
+   </div>
+  </div>
+  <div class="panel"><h2>Ongkir, packing, dan minimum belanja</h2>
+   <p class="p-sub">Tarif dasar ongkir mengikuti kurir (JNE, J&amp;T, SiCepat, AnterAja) dan tidak bisa diubah di sini. Yang penjual atur adalah subsidinya, sisanya dihitung sistem dari kota tujuan dan berat paket.</p>
+   <div class="form-grid">
     <div class="grid-2">
      <label>Subsidi ongkir mulai belanja (Rp)<input name="subsidyThreshold" type="number" min="0" step="10000" value="${s.subsidyThreshold}"></label>
-     <label>Besaran subsidi ongkir (Rp)<input name="subsidyAmount" type="number" min="0" step="1000" value="${s.subsidyAmount}"></label>
+     <label>Besaran subsidi ongkir, maks. (Rp)<input name="subsidyAmount" type="number" min="0" step="1000" value="${s.subsidyAmount}"></label>
     </div>
-    <div class="form-err" id="settingsErr"></div>
-    <button class="btn btn-dark" type="submit" style="border-radius:12px;justify-self:start">Simpan Pengaturan</button>
-   </form>
+    <div class="grid-2">
+     <label>Biaya packing per pesanan (Rp)<input name="packingFee" type="number" min="0" step="500" value="${s.packingFee||0}"><span class="set-note">0 berarti gratis. Bila diisi, tampil sebagai baris tersendiri di keranjang dan checkout.</span></label>
+     <label>Minimum belanja (Rp)<input name="minOrder" type="number" min="0" step="10000" value="${s.minOrder||0}"><span class="set-note">0 berarti tanpa minimum. Dihitung dari subtotal produk.</span></label>
+    </div>
+   </div>
   </div>
+  <div class="panel"><h2>Jam operasional dan mode libur</h2>
+   <p class="p-sub">Saat toko tutup sementara, katalog tetap bisa dilihat pembeli, tetapi tombol beli, tambah ke keranjang, dan checkout nonaktif dengan keterangan kapan buka lagi.</p>
+   <div class="form-grid">
+    <label>Jam operasional<input name="hours" maxlength="80" value="${esc(s.hours)}"><span class="set-note">Tampil di footer toko, detail produk, dan chat CS.</span></label>
+    <label class="switch-row"><input type="checkbox" name="closed" ${s.closed?"checked":""}> Tutup toko sementara (mode libur)</label>
+    <div class="grid-2">
+     <label>Buka lagi tanggal<input name="reopenDate" type="date" value="${esc(s.reopenDate||"")}"></label>
+     <label>Pesan untuk pembeli<input name="closedMsg" maxlength="160" placeholder="Mis. Kami libur akhir tahun, pengiriman jalan lagi setelahnya." value="${esc(s.closedMsg||"")}"></label>
+    </div>
+   </div>
+  </div>
+  <div class="panel"><h2>Kontak dan kebijakan</h2>
+   <div class="form-grid">
+    <div class="grid-2">
+     <label>WhatsApp CS<input name="phone" value="${esc(s.phone)}"></label>
+     <label>Email CS<input name="email" type="email" value="${esc(s.email||"")}"></label>
+    </div>
+    <p class="set-note">Kontak ini tampil di footer dan chat CS; nomor WhatsApp juga tercetak sebagai nomor pengirim di label.</p>
+    <label>Kebijakan retur dan tukar ukuran<textarea name="returnPolicy" rows="4">${esc(s.returnPolicy)}</textarea><span class="set-note">Tampil apa adanya di Bantuan &amp; FAQ, detail produk, dan jawaban chat CS.</span></label>
+   </div>
+  </div>
+  <div class="panel"><h2>Identitas toko</h2>
+   <div class="form-grid">
+    <div class="set-warn">Nama toko dan alamat asal pengiriman memengaruhi label pengiriman, dan alamat asal ikut menentukan hitungan ongkir. Ubah hanya bila toko memang pindah atau berganti nama.</div>
+    <label>Nama toko<input name="name" value="${esc(s.name)}"></label>
+    <label>Tagline<textarea name="tagline">${esc(s.tagline)}</textarea></label>
+    <label>Alamat studio dan asal pengiriman (footer dan label)<textarea name="address">${esc(s.address)}</textarea></label>
+   </div>
+  </div>
+  <div class="panel"><h2>Rekening pencairan</h2>
+   <div class="set-readonly"><span class="mono">BCA · •••• •••• xxx</span><br>a.n. ${esc(s.name)}</div>
+   <p class="set-note" style="margin-top:10px">Rekening pencairan tidak bisa diubah dari pengaturan biasa. Menggantinya lewat verifikasi identitas terpisah, supaya dana toko tidak bisa dibelokkan dari sesi yang terbuka.</p>
+  </div>
+  <div class="panel">
+   <div class="form-err" id="settingsErr" role="alert"></div>
+   <button class="btn btn-dark" type="submit" style="border-radius:12px">Simpan Pengaturan</button>
+   <p class="set-note" style="margin-top:10px">Perubahan langsung berlaku di toko, checkout, footer, dan label.</p>
+  </div>
+  </form>
   <div class="panel"><h2>Data toko</h2>
    <p class="p-sub">Semua data template ini tersimpan di perangkat ini. Mengembalikan data awal akan menghapus produk, pesanan, ulasan, voucher, dan akun yang dibuat selama mencoba template.</p>
    <button class="btn btn-danger btn-sm" data-kact="reset-data">Kembalikan Data Awal</button>
   </div>`;
  $("#settingsForm").onsubmit=e=>{
   e.preventDefault();
-  const f=new FormData(e.target);
-  const name=String(f.get("name")||"").trim();
-  if(name.length<3){$("#settingsErr").textContent="Nama toko minimal 3 karakter.";return;}
-  DB.settings={name,phone:String(f.get("phone")||"").trim(),tagline:String(f.get("tagline")||"").trim(),
-   address:String(f.get("address")||"").trim(),announce:String(f.get("announce")||"").trim(),
-   subsidyThreshold:Math.max(0,+f.get("subsidyThreshold")||0),subsidyAmount:Math.max(0,+f.get("subsidyAmount")||0)};
-  saveDB();applySettings();renderSeller();renderHome();renderCart();
-  toast("Pengaturan toko tersimpan dan langsung tampil di toko.");
+  const f=new FormData(e.target),err=$("#settingsErr");
+  const txt=n=>String(f.get(n)||"").trim();
+  const num=(n,label,max)=>{
+   const raw=txt(n),v=raw===""?0:Number(raw);
+   if(!Number.isFinite(v)||v<0||Math.round(v)!==v){err.textContent=label+" harus angka rupiah utuh, tidak boleh negatif.";return null;}
+   if(v>max){err.textContent=label+" sepertinya terlalu besar (maks. "+rp(max)+"). Periksa lagi ya.";return null;}
+   return v;
+  };
+  const name=txt("name");
+  if(name.length<3){err.textContent="Nama toko minimal 3 karakter.";return;}
+  const announceOn=!!f.get("announceOn"),announce=txt("announce");
+  if(announceOn&&!announce){err.textContent="Pengumuman dinyalakan tetapi teksnya kosong. Isi teksnya atau matikan pengumumannya.";return;}
+  const subsidyThreshold=num("subsidyThreshold","Ambang subsidi ongkir",10000000);if(subsidyThreshold==null)return;
+  const subsidyAmount=num("subsidyAmount","Besaran subsidi ongkir",500000);if(subsidyAmount==null)return;
+  if(subsidyAmount>0&&subsidyThreshold<=0){err.textContent="Subsidi ongkir diisi, tetapi ambang belanjanya 0. Isi mulai belanja berapa subsidi berlaku.";return;}
+  const packingFee=num("packingFee","Biaya packing",100000);if(packingFee==null)return;
+  const minOrder=num("minOrder","Minimum belanja",5000000);if(minOrder==null)return;
+  const email=txt("email");
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="Format email CS sepertinya belum tepat.";return;}
+  if(txt("phone").length<6){err.textContent="Nomor WhatsApp CS dilengkapi dulu ya.";return;}
+  if(!txt("hours")){err.textContent="Jam operasional dilengkapi dulu ya.";return;}
+  if(txt("returnPolicy").length<20){err.textContent="Kebijakan retur dan tukar ukuran terlalu singkat. Pembeli membacanya di FAQ dan detail produk.";return;}
+  if(txt("address").length<8){err.textContent="Alamat studio dan asal pengiriman dilengkapi dulu ya, alamat ini tercetak di label.";return;}
+  const closed=!!f.get("closed"),reopenDate=txt("reopenDate");
+  if(closed&&reopenDate){
+   const t=new Date();t.setHours(0,0,0,0);
+   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(reopenDate);
+   if(m&&new Date(+m[1],+m[2]-1,+m[3])<t){err.textContent="Tanggal buka lagi sudah lewat. Pilih tanggal yang akan datang, atau matikan mode liburnya.";return;}
+  }
+  DB.settings={...DB.settings,name,phone:txt("phone"),email,tagline:txt("tagline"),
+   address:txt("address"),announce,announceOn,announceUntil:txt("announceUntil"),
+   subsidyThreshold,subsidyAmount,packingFee,minOrder,
+   hours:txt("hours"),closed,reopenDate,closedMsg:txt("closedMsg"),returnPolicy:txt("returnPolicy")};
+  saveDB();applySettings();renderSeller();refreshCards();renderCart();
+  toast(closed?"Mode libur aktif. Toko tutup sementara, katalog tetap bisa dilihat pembeli."
+   :"Pengaturan toko tersimpan dan langsung tampil di toko.");
  };
 }
 /* ---------- shipping label A6 + Code128 PDF ---------- */
@@ -4681,7 +4883,10 @@ document.addEventListener("click",e=>{
   const v=voucherDef(arg);
   if(v){v.active=!v.active;if(!v.active&&voucher&&voucher.code===arg)voucher=null;
    saveDB();updateBadges();renderSeller();renderCart();
-   toast("Voucher "+arg+(v.active?" diaktifkan dan tampil di checkout.":" dinonaktifkan."));}
+   {const st=voucherState(v);
+    toast(!v.active?"Voucher "+arg+" dinonaktifkan."
+     :st.key==="aktif"?"Voucher "+arg+" diaktifkan dan tampil di checkout."
+     :"Voucher "+arg+" diaktifkan, tetapi belum tampil di checkout: "+st.reason+".");}}
  }
  else if(act==="delete-voucher"){
   if(el.dataset.confirm!=="1"){el.dataset.confirm="1";el.textContent="Yakin Hapus?";return;}
