@@ -16,14 +16,8 @@ Akun demo (tombol **Isi akun demo** di halaman login):
 ### Mobile — Year End Sale
 ![Preview mobile](screenshots/preview-mobile.png)
 
-### Katalog Mobile
-![Katalog mobile](screenshots/catalog-mobile.png)
 
-### Seller Centre
-![Seller Centre](screenshots/seller-desktop.png)
 
-### Login Penjual
-![Login penjual](screenshots/seller-login.png)
 
 ## Fitur Pembeli
 
